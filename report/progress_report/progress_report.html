@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CS464 Group 10 – Progress Report</title>
+<style>
+  /* Page layout modelled on a LaTeX article (title page, roman-numbered contents, running header). */
+  @page {
+    size: A4;
+    margin: 30mm 25mm 25mm 25mm;
+    @top-left   { content: "CS 464 – Introduction to Machine Learning"; font: 10.5pt "Times New Roman", serif; vertical-align: bottom; padding-bottom: 2pt; border-bottom: 0.5pt solid #000; margin-bottom: 9mm; }
+    @top-center { content: ""; vertical-align: bottom; border-bottom: 0.5pt solid #000; margin-bottom: 9mm; }
+    @top-right  { content: "Group 10 – Progress Report"; font: 10.5pt "Times New Roman", serif; text-align: right; vertical-align: bottom; padding-bottom: 2pt; border-bottom: 0.5pt solid #000; margin-bottom: 9mm; }
+    @bottom-center { content: counter(page); font: 11pt "Times New Roman", serif; vertical-align: top; padding-top: 9mm; }
+  }
+  @page title {
+    margin: 25mm;
+    @top-left { content: none; } @top-center { content: none; } @top-right { content: none; } @bottom-center { content: none; }
+  }
+  @page front { @bottom-center { content: counter(page, lower-roman); font: 11pt "Times New Roman", serif; vertical-align: top; padding-top: 9mm; } }
+
+  html { background: #fff; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 11pt; line-height: 1.3; color: #000; margin: 0; }
+  p { margin: 0 0 8pt; text-align: justify; hyphens: auto; }
+  h2, h3, h4 { font-weight: bold; break-after: avoid; }
+  h2 { font-size: 17pt; margin: 24pt 0 11pt; }
+  h3 { font-size: 13.5pt; margin: 17pt 0 8pt; }
+  h4 { font-size: 11.5pt; margin: 13pt 0 6pt; }
+  h2 .num { display: inline-block; width: 1.5em; }
+  h3 .num { display: inline-block; width: 2.3em; }
+  h2.first { margin-top: 0; }
+  ul, ol { margin: 0 0 8pt; padding-left: 24pt; }
+  li { margin-bottom: 3pt; text-align: justify; hyphens: auto; }
+  li > ul, li > ol { margin-top: 3pt; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 0.86em; }
+  a { color: inherit; text-decoration: none; }
+  i, em { font-style: italic; }
+
+  /* booktabs-style tables */
+  table { border-collapse: collapse; margin: 4pt auto 14pt; font-size: 10pt; line-height: 1.22; border-top: 1.1pt solid #000; border-bottom: 1.1pt solid #000; break-inside: avoid; }
+  table.full { width: 100%; }
+  caption { caption-side: top; font-size: 10pt; line-height: 1.25; padding-bottom: 7pt; text-align: center; }
+  .ct { display: inline-block; text-align: justify; text-align-last: left; }  /* centred if one line, justified otherwise */
+  .tbl { break-inside: avoid; margin: 4pt 0 14pt; }
+  .tbl .tcap { font-size: 10pt; line-height: 1.25; text-align: center; margin-bottom: 7pt; }
+  .tbl table { margin-bottom: 0; }
+  table.nw1 td:first-child, .titlepage th, .titlepage td:first-child { white-space: nowrap; }
+  table.small { font-size: 9.5pt; }
+  th { font-weight: bold; text-align: left; vertical-align: bottom; border-bottom: 0.6pt solid #000; padding: 4pt 7pt 3pt; }
+  td { padding: 2.4pt 7pt; text-align: left; vertical-align: top; }
+  tr.first-row td { padding-top: 4.5pt; }
+  tbody tr:first-child td { padding-top: 4.5pt; }
+  tbody tr:last-child td { padding-bottom: 4pt; }
+  tr.midrule td, tr.midrule th { border-top: 0.6pt solid #000; border-bottom: none; padding-top: 4pt; }
+  .n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  tr.sel td { font-weight: bold; }
+  table.long { break-inside: auto; }
+  table.long tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+
+  figure { margin: 8pt 0 14pt; text-align: center; break-inside: avoid; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 10pt; line-height: 1.25; margin-top: 6pt; text-align: center; }
+  .wrapfig { float: right; width: 30%; margin: 2pt 0 6pt 14pt; }
+
+  /* pipeline diagram (monochrome) */
+  .flow { display: flex; align-items: stretch; margin: 2pt 0 0; font-size: 9pt; line-height: 1.2; }
+  .flow .st { flex: 1; border: 0.6pt solid #000; padding: 4pt 4pt; text-align: center; }
+  .flow .st b { display: block; margin-bottom: 2pt; }
+  .flow .ar { width: 14pt; display: flex; align-items: center; justify-content: center; font-size: 11pt; }
+
+  /* title page */
+  .titlepage { page: title; height: 246mm; display: flex; flex-direction: column; align-items: center; text-align: center; break-after: page; }
+  .titlepage .gap1 { flex: 1.1; } .titlepage .gap2 { flex: 1.2; } .titlepage .gap3 { flex: 1.0; } .titlepage .gap4 { flex: 0.9; } .titlepage .gap5 { flex: 1.6; }
+  .titlepage .uni { font-size: 14pt; }
+  .titlepage .dept { font-size: 11.5pt; margin-top: 5pt; }
+  .titlepage .course { font-size: 17pt; font-weight: bold; }
+  .titlepage .term { font-size: 11.5pt; margin-top: 8pt; }
+  .titlepage .ttl { font-size: 27pt; font-weight: bold; line-height: 1.25; }
+  .titlepage .kind { font-size: 17pt; margin-top: 22pt; }
+  .titlepage .grp { font-size: 14pt; font-weight: bold; margin-bottom: 12pt; }
+  .titlepage table { font-size: 10pt; margin: 0 auto; }
+  .titlepage .repo { font-size: 11pt; line-height: 1.45; }
+  .titlepage .date { font-size: 11.5pt; margin-top: 14pt; }
+
+  /* contents */
+  .tocpage { page: front; break-after: page; }
+  .tocpage h2 { margin: 0 0 18pt; }
+  .toc { font-size: 11pt; }
+  .toc .e { display: flex; align-items: baseline; }
+  .toc .l1 { font-weight: bold; margin-top: 13pt; }
+  .toc .l2 { padding-left: 1.5em; margin-top: 4.5pt; }
+  .toc .no { flex: 0 0 auto; }
+  .toc .l1 .no { width: 1.5em; }
+  .toc .l2 .no { width: 2.3em; }
+  .toc .dots { flex: 1; overflow: hidden; white-space: nowrap; margin: 0 6pt; letter-spacing: 3.2pt; text-align: right; direction: rtl; }
+  .toc .l1 .dots { visibility: hidden; }
+  .toc .pg { flex: 0 0 auto; min-width: 1.4em; text-align: right; }
+
+  .refs { padding-left: 0; list-style: none; counter-reset: ref; font-size: 10.5pt; }
+  .refs li { counter-increment: ref; position: relative; padding-left: 26pt; margin-bottom: 4pt; text-align: left; }
+  .refs li::before { content: "[" counter(ref) "]"; position: absolute; left: 0; }
+  .pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<!--PART:title-->
+<div class="titlepage">
+  <div class="gap1"></div>
+  <div class="uni">Bilkent University</div>
+  <div class="dept">Department of Computer Engineering</div>
+  <div class="gap2"></div>
+  <div class="course">CS 464 – Introduction to Machine Learning</div>
+  <div class="term">Fall 2026 – Term Project</div>
+  <div class="gap3"></div>
+  <div class="ttl">Does Orientation Matter?<br>Galaxy Morphology Classification<br>on Galaxy10 DECaLS</div>
+  <div class="kind">Project Progress Report</div>
+  <div class="gap4"></div>
+  <div class="grp">Group 10</div>
+  <table>
+    <thead><tr><th>Name</th><th>Student ID</th><th>E-mail</th><th>Area</th></tr></thead>
+    <tbody>
+      <tr><td>Eren Kerimoğlu</td><td>22302051</td><td>eren.kerimoglu@ug.bilkent.edu.tr</td><td>Data, orientation (E1), coordination</td></tr>
+      <tr><td>Ege Ural</td><td>22302728</td><td>ege.ural@ug.bilkent.edu.tr</td><td>Training &amp; evaluation infrastructure</td></tr>
+      <tr><td>Yunus Dildar Çelik</td><td>22203347</td><td>dildar.celik@ug.bilkent.edu.tr</td><td>Classical ML &amp; robustness</td></tr>
+      <tr><td>Berkay Ataman</td><td>22301745</td><td>berkay.ataman@ug.bilkent.edu.tr</td><td>Deep model families &amp; transfer</td></tr>
+      <tr><td>Eftelya Çoban</td><td>22302349</td><td>eftelya.coban@ug.bilkent.edu.tr</td><td>Equivariance, imbalance, error analysis</td></tr>
+    </tbody>
+  </table>
+  <div class="gap5"></div>
+  <div class="repo">Code, configuration and every result file:
+    <a href="https://github.com/ErenKerimoglu/CS464_Project">github.com/ErenKerimoglu/CS464_Project</a><br>
+    All numbers in this report were produced from committed result files (commits <code>6db5495</code>, <code>e985ba9</code>).</div>
+  <div class="date">November 2026</div>
+</div>
+<!--END-->
+
+<!--PART:toc-->
+<div class="tocpage">
+  <h2>Contents</h2>
+  <div class="toc" id="toc">
+    <div class="e l1"><span class="no">1</span><span class="t">Introduction</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">1</span></div>
+    <div class="e l1"><span class="no">2</span><span class="t">Dataset</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">1</span></div>
+    <div class="e l2"><span class="no">2.1</span><span class="t">Dataset Analysis</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">1</span></div>
+    <div class="e l2"><span class="no">2.2</span><span class="t">Dataset Preprocessing</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">3</span></div>
+    <div class="e l1"><span class="no">3</span><span class="t">Coding Environment</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">4</span></div>
+    <div class="e l1"><span class="no">4</span><span class="t">Details of the Trained Models</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">5</span></div>
+    <div class="e l2"><span class="no">4.1</span><span class="t">Classical Models</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">5</span></div>
+    <div class="e l2"><span class="no">4.2</span><span class="t">SmallCNN (from Scratch)</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">5</span></div>
+    <div class="e l2"><span class="no">4.3</span><span class="t">Pretrained Networks (Full Fine-Tuning)</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">5</span></div>
+    <div class="e l2"><span class="no">4.4</span><span class="t">Expected Effects of the Main Deep Hyperparameters</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">6</span></div>
+    <div class="e l1"><span class="no">5</span><span class="t">Experimental Setup</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">6</span></div>
+    <div class="e l2"><span class="no">5.1</span><span class="t">Goals of the Preliminary Experiments</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">6</span></div>
+    <div class="e l2"><span class="no">5.2</span><span class="t">Training Protocol</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">6</span></div>
+    <div class="e l2"><span class="no">5.3</span><span class="t">Evaluation Protocol</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">7</span></div>
+    <div class="e l1"><span class="no">6</span><span class="t">Results</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">7</span></div>
+    <div class="e l2"><span class="no">6.1</span><span class="t">Model Comparison</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">7</span></div>
+    <div class="e l2"><span class="no">6.2</span><span class="t">Per-Class Performance and Errors</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">8</span></div>
+    <div class="e l2"><span class="no">6.3</span><span class="t">First Orientation Result (Pilot of E1)</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">9</span></div>
+    <div class="e l2"><span class="no">6.4</span><span class="t">Summary of the Initial Results</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">10</span></div>
+    <div class="e l1"><span class="no">7</span><span class="t">Challenges, Limitations and Next Steps</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">11</span></div>
+    <div class="e l2"><span class="no">7.1</span><span class="t">Problems We Faced and How We Solved Them</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">11</span></div>
+    <div class="e l2"><span class="no">7.2</span><span class="t">Current Limitations and How We Will Address Them</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">11</span></div>
+    <div class="e l1"><span class="no">8</span><span class="t">Workload Distribution and Project Organization</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">12</span></div>
+    <div class="e l2"><span class="no">8.1</span><span class="t">How We Planned and Organized the Project</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">12</span></div>
+    <div class="e l2"><span class="no">8.2</span><span class="t">Contributions So Far</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">12</span></div>
+    <div class="e l1"><span class="no"></span><span class="t">References</span><span class="dots">. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . . </span><span class="pg">13</span></div>
+  </div>
+</div>
+<!--END-->
+
+<!--PART:body-->
+<!-- ============================================================ 1 INTRODUCTION -->
+<h2 id="s1" class="first"><span class="num">1</span>Introduction</h2>
+<p><b>Problem.</b> Given a single colour image of a galaxy, we predict its morphology class among the 10 classes of
+Galaxy10 DECaLS [1] (for example round smooth, barred spiral, edge-on, merging). Morphology tells astronomers how a
+galaxy formed and evolved, and modern surveys image far more galaxies than volunteers can label, so automatic
+classification is needed. The task is not trivial: several classes look very similar (tightly vs. loosely wound spirals,
+barred vs. unbarred spirals), the classes are imbalanced (the rarest class has about 8 times fewer images than the
+largest), and the labels come from noisy volunteer votes [10]. Standard CNNs reach about 90% accuracy on this dataset [4]
+and the best published results are around 95% [2, 3].</p>
+<p><b>Main research question.</b> A galaxy’s class does not depend on how it happens to be oriented on the sky. Our
+project asks: <i>how much does building rotation invariance into a model improve accuracy, macro-F1 and robustness,
+compared with simply changing the model family?</i> We compare three ways of adding invariance:</p>
+<ol>
+  <li>rotation/flip data augmentation during training,</li>
+  <li>8-view test-time augmentation (averaging predictions over the 4 right-angle rotations × flip), and</li>
+  <li>a rotation-equivariant CNN built with <code>escnn</code> [3, 18], whose layers are equivariant to rotations by design,</li>
+</ol>
+<p>against changes of model family: classical machine learning on hand-crafted features, a small CNN trained from
+scratch, and three ImageNet-pretrained networks (ResNet-50 [11], ConvNeXt-Tiny [12], ViT-S/16 [13]). The headline
+deliverable is a plot of test accuracy against the rotation angle of the test images for all model families.</p>
+<p><b>Objectives and scope.</b> After the proposal feedback (graded 5/5) we narrowed the plan as the TA advised:</p>
+<ul>
+  <li><b>Core:</b> the orientation experiment (E1), together with the model-family comparison, the classical baselines and
+  hyperparameter tuning it needs.</li>
+  <li><b>Two additional experiments:</b> transfer learning (E2: from scratch vs. linear probe vs. full fine-tuning) and class
+  imbalance (E4: weighted cross-entropy, focal loss, oversampling).</li>
+  <li><b>Optional</b>, only if time allows: data efficiency (E3), robustness to noise, blur and downsampling (E5), Grad-CAM and
+  t-SNE (E6), and the low-resolution SDSS version of Galaxy10.</li>
+</ul>
+<p>Macro-F1 is our model-selection metric. We also report accuracy, balanced accuracy and per-class recall.
+Hyperparameters are tuned on the validation set only, and every model is compared on the same test set.</p>
+<p><b>Progress so far.</b> The progress-report requirement is one trained model with an initial evaluation on a chosen
+metric. We trained and compared seven models on the full training set (four deep, two classical and one ablation) on the
+same frozen test split, with macro-F1 as the selection metric (chosen because the classes are imbalanced, as the TA also
+recommended). The model selected on validation, ConvNeXt-T, reaches a test macro-F1 of 0.865 and a test accuracy of
+88.0%. We also ran a first version of our main experiment: how accuracy changes when the test galaxies are rotated,
+evaluated at 24 test rotation angles. The code so far comes from 18 merged pull requests by all five members, all tested
+by CI. All numbers are preliminary (one seed, default hyperparameters). Section 7 lists what is still missing and how we
+will close it.</p>
+<p><b>What this report covers.</b> We describe the data analysis and the preprocessing pipeline (Section 2), the software we
+built (Section 3), the seven models trained so far (Section 4), how they were trained and evaluated (Section 5), and the
+initial results, including a first orientation experiment (Section 6). Section 7 lists the problems we met and how we
+solved them, plus the current limitations and how we will address them. Section 8 explains how the work was planned and
+divided.</p>
+
+<!-- ============================================================ 2 DATASET -->
+<h2 id="s2"><span class="num">2</span>Dataset</h2>
+<h3 id="s2-1"><span class="num">2.1</span>Dataset Analysis</h3>
+<p><b>Source and structure.</b> Galaxy10 DECaLS [1] is distributed by astroNN as one HDF5 file (<code>Galaxy10_DECals.h5</code>,
+Zenodo record 10845026, about 2.6 GB). It contains 17,736 images and, for each image, the class label, sky
+coordinates (RA, Dec), redshift and pixel scale. The images come from the DESI Legacy Imaging Surveys [9] and the labels
+come from Galaxy Zoo DECaLS volunteer votes [10]. A galaxy gets a class when the vote fractions pass that class’s
+threshold. The main properties of the data are:</p>
+<ul>
+  <li><b>Image size.</b> 256 × 256 pixels, 3 channels, <code>uint8</code>. The channels are the <i>g</i>, <i>r</i> and <i>z</i> photometric
+  bands (green, red and near-infrared), shown as an RGB composite. They are not natural RGB colours.</li>
+  <li><b>Resolution.</b> 0.262 arcsec per pixel, so an image covers about 67″ × 67″ of sky. The target galaxy is at
+  the centre. Background stars and neighbouring galaxies often appear around it (Figure 2).</li>
+  <li><b>Classes.</b> 10 morphology classes (Table 1).</li>
+  <li><b>Class balance.</b> Imbalanced, from 334 images (<i>Cigar-shaped Smooth</i>) to 2,645 (<i>Round Smooth</i>), a
+  ratio of 7.9 : 1 (Figure 1). This is why we select models by macro-F1: it weighs every class equally, while
+  accuracy is dominated by the large classes.</li>
+  <li><b>Visually similar class pairs.</b> Unbarred Tight vs. Loose Spiral, Barred vs. Unbarred Spiral, Round Smooth vs.
+  In-between Round Smooth, Cigar-shaped Smooth vs. Edge-on, and Disturbed vs. Merging. We expect most errors there,
+  and Section 6 confirms it.</li>
+</ul>
+
+<figure>
+  <img src="figures/class_counts.png" alt="class counts" style="width:66%">
+  <figcaption><span class="ct"><b>Figure 1:</b> Images per class in the original dataset (17,736). The rarest class (Cigar) has 7.9× fewer
+  images than the largest (Round Smooth).</span></figcaption>
+</figure>
+
+<table class="full">
+  <caption><span class="ct"><b>Table 1:</b> Classes, original counts, and our frozen split (<code>split_v1</code>) after removing duplicates (Section 2.2).</span></caption>
+  <thead><tr><th>#</th><th>Class</th><th>Short</th><th class="n">Original</th><th class="n">After dedup</th><th class="n">Train</th><th class="n">Val</th><th class="n">Test</th><th class="n">Share</th></tr></thead>
+  <tbody>
+  <tr><td>0</td><td>Disturbed</td><td>Dist</td><td class="n">1,081</td><td class="n">1,051</td><td class="n">735</td><td class="n">158</td><td class="n">158</td><td class="n">6.0%</td></tr>
+  <tr><td>1</td><td>Merging</td><td>Merg</td><td class="n">1,853</td><td class="n">1,839</td><td class="n">1,287</td><td class="n">276</td><td class="n">276</td><td class="n">10.4%</td></tr>
+  <tr><td>2</td><td>Round Smooth</td><td>RndSm</td><td class="n">2,645</td><td class="n">2,635</td><td class="n">1,845</td><td class="n">395</td><td class="n">395</td><td class="n">15.0%</td></tr>
+  <tr><td>3</td><td>In-between Round Smooth</td><td>InBtw</td><td class="n">2,027</td><td class="n">2,021</td><td class="n">1,415</td><td class="n">303</td><td class="n">303</td><td class="n">11.5%</td></tr>
+  <tr><td>4</td><td>Cigar Shaped Smooth</td><td>Cigar</td><td class="n">334</td><td class="n">333</td><td class="n">233</td><td class="n">50</td><td class="n">50</td><td class="n">1.9%</td></tr>
+  <tr><td>5</td><td>Barred Spiral</td><td>Barred</td><td class="n">2,043</td><td class="n">2,038</td><td class="n">1,426</td><td class="n">306</td><td class="n">306</td><td class="n">11.6%</td></tr>
+  <tr><td>6</td><td>Unbarred Tight Spiral</td><td>UnbTight</td><td class="n">1,829</td><td class="n">1,820</td><td class="n">1,274</td><td class="n">273</td><td class="n">273</td><td class="n">10.3%</td></tr>
+  <tr><td>7</td><td>Unbarred Loose Spiral</td><td>UnbLoose</td><td class="n">2,628</td><td class="n">2,596</td><td class="n">1,818</td><td class="n">389</td><td class="n">389</td><td class="n">14.7%</td></tr>
+  <tr><td>8</td><td>Edge-on without Bulge</td><td>EdgeNoB</td><td class="n">1,423</td><td class="n">1,420</td><td class="n">994</td><td class="n">213</td><td class="n">213</td><td class="n">8.1%</td></tr>
+  <tr><td>9</td><td>Edge-on with Bulge</td><td>EdgeB</td><td class="n">1,873</td><td class="n">1,865</td><td class="n">1,305</td><td class="n">280</td><td class="n">280</td><td class="n">10.6%</td></tr>
+  <tr class="midrule"><td></td><td>Total</td><td></td><td class="n">17,736</td><td class="n">17,618</td><td class="n">12,332</td><td class="n">2,643</td><td class="n">2,643</td><td class="n">100%</td></tr>
+  </tbody>
+</table>
+
+<p><b>Key insights from the exploratory analysis</b> (<code>notebooks/00_eda.ipynb</code>).</p>
+<ul>
+  <li><b>Galaxies appear at every orientation</b> (Figure 2), so orientation carries no class information. This is the
+  premise of our main experiment.</li>
+  <li><b>The target galaxy fits inside a 180 px centre crop.</b> Only a few very large spirals and edge-ons touch its edge.
+  We measured the fraction of image flux inside the crop (median 0.72), but neighbouring sources and sky noise dominate
+  that number, so we checked the crop by looking at the sample grids.</li>
+  <li><b>Duplicates with conflicting labels.</b> The dataset contains 59 pairs of images at the same sky position.
+  Every pair is pixel-identical but has two different labels (Section 2.2).</li>
+  <li><b>Per-band pixel statistics</b> differ from ImageNet RGB statistics: the background is mostly dark sky with a
+  small bright core. We therefore standardize with our own band statistics, also for the pretrained networks.</li>
+</ul>
+
+<figure>
+  <img src="figures/samples_grid_crop180.png" alt="sample grid" style="width:60%">
+  <figcaption><span class="ct"><b>Figure 2:</b> Eight random training galaxies per class (rows), shown as the 180 × 180 centre crop that
+  every model receives. Galaxies appear at every orientation, background stars and companions are common, and some
+  classes are hard to tell apart by eye (e.g., rows UnbTight and UnbLoose).</span></figcaption>
+</figure>
+
+<h3 id="s2-2"><span class="num">2.2</span>Dataset Preprocessing</h3>
+<p>The data pipeline is shown in Figure 3. Steps 1–4 run once; step 5 runs on the GPU for every batch.</p>
+<figure>
+  <div class="flow">
+    <div class="st"><b>1. Download</b>HDF5 from astroNN, size/MD5 check</div><div class="ar">→</div>
+    <div class="st"><b>2. Deduplicate</b>sky-coordinate match ≤ 1″, drop label conflicts</div><div class="ar">→</div>
+    <div class="st"><b>3. Split</b>stratified 70/15/15, seed 464, frozen in git</div><div class="ar">→</div>
+    <div class="st"><b>4. Cache</b>uint8 memmap (3.5 GB), team Kaggle dataset</div><div class="ar">→</div>
+    <div class="st"><b>5. GPU preprocess</b>rotate 256 → crop 180 → resize → standardize</div><div class="ar">→</div>
+    <div class="st"><b>6. Models</b>deep: tensors<br>classical: HOG + colour → PCA</div>
+  </div>
+  <figcaption><span class="ct"><b>Figure 3:</b> Data pipeline. Steps 1–4 run once. Step 5 runs on the GPU for every batch, and its
+  augmentation is controlled by the policy.</span></figcaption>
+</figure>
+
+<figure class="wrapfig">
+  <img src="figures/duplicate_pairs.png" alt="duplicate pairs">
+  <figcaption><span class="ct"><b>Figure 4:</b> Examples of removed pairs: identical images, different labels.</span></figcaption>
+</figure>
+<p><b>Deduplication.</b> We matched all galaxies by sky position with a KD-tree on unit vectors (equivalent to astropy
+<code>search_around_sky</code>) using a 1 arcsec radius, which is about 4 pixels. We found 59 groups, all
+pixel-identical images with two different labels. These are galaxies whose votes passed the thresholds of two
+classes, so the dataset lists them twice. The count is the same at 0.5″, 1″ and 2″, so these are exact
+positional duplicates; looser matches only appear at 5″. Keeping one copy would mean picking a label at random, so we
+removed all 118 images, which leaves 17,618 galaxies. Most conflicts are Disturbed ↔ Unbarred Loose
+Spiral (19) and Merging ↔ Unbarred Loose Spiral (8). These are exactly the classes our models confuse most (Section 6).
+Deduplication runs <i>before</i> splitting, so no galaxy can appear in two splits. As a consequence, our numbers are on
+the deduplicated set and are not directly comparable to papers that use all 17,736 images.</p>
+
+<p><b>Split.</b> One stratified split, 70/15/15 (train 12,332, validation 2,643, test 2,643; Table 1), made with
+<code>random_state=464</code> after deduplication. No class share deviates by more than 0.01 percentage points between
+the splits. The split is saved as <code>data/splits/split_v1.csv</code>, committed to git, and never regenerated: the
+build script refuses to overwrite it and checks that a rebuild reproduces it exactly. Every result file stores
+<code>split_version: v1</code>. For the data-efficiency experiment, each training galaxy also has a fixed random rank,
+so the 10%, 25% and 50% subsets are nested and stratified.</p>
+
+<p><b>Geometry: rotation without artifacts.</b> Rotating a square image by an arbitrary angle creates empty corners. We
+avoid them by always rotating the full 256 × 256 image first and only then taking the centre 180 × 180 crop.
+Because 180 &lt; 256/√2 ≈ 181, the crop never contains padded pixels at any angle. The crop is then resized to the model
+input (224 px for the pretrained networks, 128 px for SmallCNN). Every model and policy uses the same crop, so
+augmentation is the only thing that changes between runs. This matters for the rotation sweep: accuracy changes measure
+orientation, not border effects.</p>
+
+<p><b>Normalization.</b> Each band is standardized with the mean and standard deviation of the training-set pixels in
+the 180 crop, on the [0, 1] scale: mean (0.194, 0.190, 0.185), std (0.156, 0.146, 0.137) for (<i>g</i>, <i>r</i>, <i>z</i>). The statistics
+are computed on the training split only and saved with the split.</p>
+
+<p><b>Augmentation policies.</b> All augmentation happens on the GPU, batched with <code>affine_grid</code>/<code>grid_sample</code>
+inside one <code>GalaxyPreprocess</code> module. There are three policies:</p>
+<ul>
+  <li><code>none</code>: crop and resize only.</li>
+  <li><code>rotflip</code>, the default: a uniformly random angle in [0°, 360°) plus independent horizontal and vertical
+  flips.</li>
+  <li><code>d4</code>: a random exact right-angle rotation and flip, with no interpolation.</li>
+</ul>
+<p>The data loader only yields <code>uint8</code> tensors, so the few CPU cores of free cloud GPUs are never the
+bottleneck. We measured about 5,000 images/s on a Kaggle T4, compared with a 1,500 images/s target.</p>
+
+<p><b>Features for the classical models.</b> These models see the same 180 crop as raw [0, 1] pixels:</p>
+<ul>
+  <li><b>HOG</b> [14] on the grayscale image (mean of the bands) resized to 128 × 128, with 9 orientations, 16 × 16 px cells
+  and 2 × 2 blocks: 1,764 values.</li>
+  <li><b>Colour features:</b> per-band 32-bin histograms, plus the mean, standard deviation and 10/50/90th percentiles of
+  the <i>g</i>−<i>r</i> and <i>r</i>−<i>z</i> colour images inside the galaxy mask.</li>
+  <li><b>Reduction:</b> StandardScaler, then PCA keeping 95% of the variance (490 components), fitted on the HOG block of
+  the training split only. The result is concatenated with the scaled colour features.</li>
+  <li><b>Morphology statistics</b> (concentration, asymmetry, Gini, M20, … via statmorph [16]) are implemented. They are not
+  used in this report yet because their extraction is slow (Section 7).</li>
+</ul>
+<p>All features are cached as Parquet files.</p>
+
+<!-- ============================================================ 3 CODING ENV -->
+<h2 id="s3"><span class="num">3</span>Coding Environment</h2>
+<p>Table 2 lists the tools, libraries and services we use.</p>
+<table class="full long">
+  <caption><span class="ct"><b>Table 2:</b> Tools, libraries and services.</span></caption>
+  <thead><tr><th style="width:23%">Purpose</th><th>Tools and libraries</th></tr></thead>
+  <tbody>
+  <tr><td>Language and core</td><td>Python 3.12 locally and 3.13 on Kaggle/Colab; NumPy 1.26, pandas, SciPy, h5py, PyArrow, PyYAML, Matplotlib</td></tr>
+  <tr><td>Deep learning</td><td>PyTorch [19] with automatic mixed precision; timm [15] for pretrained backbones (<code>resnet50.tv_in1k</code>, <code>convnext_tiny.fb_in1k</code>, <code>vit_small_patch16_224.augreg_in21k_ft_in1k</code>); pytorch-grad-cam (prepared for E6)</td></tr>
+  <tr><td>Classical ML and features</td><td>scikit-learn 1.5 [20] (PCA, logistic regression, SVM, metrics), XGBoost [8] (GPU histogram trees), scikit-image (HOG), astropy, photutils and statmorph [16] (galaxy segmentation and morphology)</td></tr>
+  <tr><td>Equivariance and tuning</td><td>escnn [18] for D4/C8-equivariant convolutions; Optuna [21] for hyperparameter search on the validation set</td></tr>
+  <tr><td>Compute</td><td>Free Google Colab and Kaggle GPUs (NVIDIA Tesla T4, 16 GB). Every reported run used a Colab T4. The processed data is a private team Kaggle dataset (<code>galaxy10-decals-processed-v1</code>) with a copy on Google Drive, so no session downloads 2.6 GB again.</td></tr>
+  <tr><td>Collaboration and quality</td><td>Shared GitHub repository: issues as work items, pull requests with review, GitHub Actions CI (ruff linting + pytest with 125 test functions on synthetic data, CPU only). Runner notebooks for Kaggle and Colab. A run registry (<code>docs/RUNS.md</code>) records who runs what, where.</td></tr>
+  </tbody>
+</table>
+<p><b>Repository structure.</b> The code is an installable package, <code>galaxy</code>, split into one module per
+technical area, each with one owner:</p>
+<ul>
+  <li><code>data/</code>: download, deduplication, split, dataset, GPU preprocessing;</li>
+  <li><code>features/</code>: HOG, colour, segmentation, statmorph;</li>
+  <li><code>models/</code>: registry, SmallCNN, timm wrappers, escnn;</li>
+  <li><code>training/</code>: Trainer, losses, samplers;</li>
+  <li><code>evaluation/</code>: metrics, results I/O, test-time augmentation, rotation sweep, corruptions;</li>
+  <li><code>analysis/</code>: confusion analysis, and later Grad-CAM and t-SNE.</li>
+</ul>
+<p>Command-line entry points live in <code>scripts/</code> (<code>prepare_data.py</code>, <code>train.py</code>,
+<code>evaluate.py</code>, <code>train_classical.py</code>, <code>run_rotation_sweep.py</code>, <code>tune.py</code>, …).
+Experiments are YAML configs (<code>configs/base.yaml</code> plus one file per model) with command-line overrides.</p>
+<p><b>The results contract.</b> Every evaluation, deep or classical, writes the same JSON schema. It contains the metrics,
+the confusion matrix and the full resolved config; the git commit and the split version; and a compact prediction file
+with probabilities, true labels and galaxy IDs. Results are committed to git, so every number in this report can be
+traced to a config, a seed and a commit, and regenerated.</p>
+
+<!-- ============================================================ 4 MODELS -->
+<h2 id="s4"><span class="num">4</span>Details of the Trained Models</h2>
+<p>We trained seven models: two classical baselines, one CNN from scratch, and three pretrained networks, one of them
+trained twice (with and without augmentation). Every deep model ends in a new 10-class linear layer. All of them follow
+one interface (<code>forward</code>, <code>forward_features</code>, a Grad-CAM target layer), so training, evaluation and the
+later analysis code treat them identically. Table 3 summarizes the models.</p>
+
+<table class="full nw1">
+  <caption><span class="ct"><b>Table 3:</b> The trained models.</span></caption>
+  <thead><tr><th>Model</th><th>Type</th><th class="n">Parameters</th><th class="n">Input</th><th>Initialization</th><th>Key hyperparameters (defaults)</th></tr></thead>
+  <tbody>
+  <tr><td>Logistic Regression</td><td>linear, classical</td><td class="n">–</td><td class="n">features</td><td>–</td><td>L2, C = 1.0, multinomial</td></tr>
+  <tr><td>XGBoost</td><td>boosted trees, classical</td><td class="n">–</td><td class="n">features</td><td>–</td><td>≤ 500 trees, depth 6, η = 0.05, subsample 0.8, early stop 50 rounds on val</td></tr>
+  <tr><td>SmallCNN</td><td>CNN</td><td class="n">1.18 M</td><td class="n">128 px</td><td>random (scratch)</td><td>lr 1e-3, dropout 0.3, 60 epochs</td></tr>
+  <tr><td>ResNet-50 [11]</td><td>residual CNN</td><td class="n">23.5 M</td><td class="n">224 px</td><td>ImageNet-1k</td><td>lr 1e-4, 30 epochs</td></tr>
+  <tr><td>ConvNeXt-Tiny [12]</td><td>modernized CNN</td><td class="n">27.8 M</td><td class="n">224 px</td><td>ImageNet-1k</td><td>lr 1e-4, drop-path 0.1, 30 epochs</td></tr>
+  <tr><td>ViT-S/16 [13]</td><td>vision transformer</td><td class="n">21.7 M</td><td class="n">224 px</td><td>ImageNet-21k → 1k [17]</td><td>lr 1e-4, drop-path 0.1, 30 epochs</td></tr>
+  </tbody>
+</table>
+
+<h3 id="s4-1"><span class="num">4.1</span>Classical Models</h3>
+<p><b>Logistic regression</b> learns one linear score per class over the HOG-PCA + colour features and turns the scores
+into probabilities with a softmax. Its only hyperparameter, the inverse regularization strength <i>C</i>, trades fit
+against weight size. A small <i>C</i> gives a smoother, more biased model; a large <i>C</i> risks overfitting the roughly 600
+features.</p>
+<p><b>XGBoost</b> [8] builds an ensemble of decision trees by gradient boosting: each new tree fits the errors
+of the current ensemble. It can model non-linear feature interactions, for example between colour and shape.
+Its hyperparameters act as follows:</p>
+<ul>
+  <li><b>Tree depth</b> controls how complex the interactions can be (and the overfitting risk).</li>
+  <li>The <b>learning rate</b> η and the <b>number of trees</b> trade off against each other: a lower η needs more trees but
+  usually generalizes better.</li>
+  <li><b>Row and column subsampling</b> add randomness that reduces variance.</li>
+  <li><b>Early stopping on validation log-loss</b> picks the number of trees.</li>
+</ul>
+<p>The amount of PCA variance kept (95%) is a further knob. Too little loses fine structure such as spiral arms; too
+much adds noise dimensions. An RBF-kernel SVM is also implemented but has not been run yet.</p>
+
+<h3 id="s4-2"><span class="num">4.2</span>SmallCNN (from Scratch)</h3>
+<p>Our own baseline CNN has four blocks of two 3 × 3 convolutions with batch normalization and ReLU, each followed by
+2 × 2 max-pooling, with 32 → 64 → 128 → 256 channels. Global average pooling, dropout 0.3 and a linear layer complete
+it: 1.18 M parameters in total, on 128 px inputs. Stacked 3 × 3 convolutions build up larger receptive fields
+gradually, and pooling makes the features less sensitive to small shifts. Global average pooling keeps the parameter
+count low. With no pretraining, it needs a higher learning rate (1e-3) and more epochs (60). Dropout and weight decay
+are its main protection against overfitting 12k images.</p>
+
+<h3 id="s4-3"><span class="num">4.3</span>Pretrained Networks (Full Fine-Tuning)</h3>
+<p><b>ResNet-50</b> [11] stacks 16 bottleneck blocks (1 × 1 → 3 × 3 → 1 × 1 convolutions) with identity shortcuts.
+The shortcuts let gradients flow through 50 layers, which makes very deep networks trainable.</p>
+<p><b>ConvNeXt-Tiny</b> [12] is a CNN modernized with design choices borrowed from transformers: a 4 × 4 “patchify” stem;
+large 7 × 7 depthwise convolutions; LayerNorm, GELU and inverted-bottleneck MLP blocks; and stages of 3-3-9-3 blocks.
+It keeps the local inductive bias of convolutions but with larger receptive fields.</p>
+<p><b>ViT-S/16</b> [13] cuts the 224 px image into 14 × 14 = 196 patches of 16 × 16 px, embeds each as a 384-d token,
+adds a class token and position embeddings, and applies 12 transformer blocks with 6-head self-attention. Every patch
+can attend to every other patch from the first layer, so the model captures global structure such as spiral arms
+spanning the galaxy. It has almost no built-in locality or translation bias, though, so it depends heavily on its
+large-scale pretraining (ImageNet-21k with AugReg [17]).</p>
+<p>We fine-tune all weights. The input is standardized with our own <i>g</i>/<i>r</i>/<i>z</i> statistics, not ImageNet’s RGB
+statistics: the bands are not RGB colours, and full fine-tuning adapts the first layer to the new input
+distribution.</p>
+
+<h3 id="s4-4"><span class="num">4.4</span>Expected Effects of the Main Deep Hyperparameters</h3>
+<p>These hyperparameters will be tuned on validation with Optuna (Section 7).</p>
+<ul>
+  <li><b>Learning rate</b>, the most important one. Too high destroys the pretrained features; too low underfits within
+  30 epochs. Pretrained models use 1e-4, from-scratch models 1e-3. A 1-epoch warm-up and cosine decay [7] stabilize the
+  start and refine the end of training.</li>
+  <li><b>Weight decay</b> (AdamW [6], 0.05) penalizes large weights, decoupled from the gradient step, which reduces
+  overfitting.</li>
+  <li><b>Label smoothing</b> (0.1) [5] replaces one-hot targets with 0.91 for the true class and
+  0.01 for each other class. It discourages over-confident predictions,
+  which suits noisy volunteer labels. It also means the training loss cannot go below about 0.50, which is visible in
+  Figure 6.</li>
+  <li><b>Drop-path / stochastic depth</b> (0.1, ConvNeXt and ViT) [22] randomly skips residual branches during training, a
+  strong regularizer for deep networks.</li>
+  <li><b>Batch size</b> (64) and <b>mixed precision</b> (fp16 AMP [23]) mainly trade speed for memory; a larger batch would
+  need a larger learning rate.</li>
+  <li><b>Augmentation policy</b> (<code>none</code> vs. <code>rotflip</code>) is the variable of our main experiment. It adds
+  rotation invariance and also regularizes, because the model rarely sees the same pixels twice.</li>
+  <li><b>Epochs and early stopping</b> (patience 8 on validation macro-F1) bound the training time and choose the
+  checkpoint.</li>
+</ul>
+
+<!-- ============================================================ 5 SETUP -->
+<h2 id="s5"><span class="num">5</span>Experimental Setup</h2>
+<h3 id="s5-1"><span class="num">5.1</span>Goals of the Preliminary Experiments</h3>
+<ol>
+  <li><b>G1 – End-to-end pipeline on the full data.</b> Show that data, preprocessing, training, evaluation and the
+  results files work on the real dataset, on the free GPUs we will use for the rest of the project.</li>
+  <li><b>G2 – Model-family baseline.</b> Train every model family once with default hyperparameters and compare them on the
+  same test set. This is the starting point for tuning and for the 3-seed comparison.</li>
+  <li><b>G3 – Pilot of the main experiment (E1).</b> Train ResNet-50 with and without rotation/flip augmentation, then
+  evaluate both on the test set rotated by 24 angles. This checks the orientation code and gives a first answer to the
+  research question.</li>
+  <li><b>G4 – Measure cost.</b> Record time per epoch and memory, to plan the remaining runs within the free GPU
+  quota.</li>
+</ol>
+
+<h3 id="s5-2"><span class="num">5.2</span>Training Protocol</h3>
+<p>The training recipe is given in Table 4.</p>
+<table class="full long">
+  <caption><span class="ct"><b>Table 4:</b> Default training recipe, identical for all deep models except where noted.</span></caption>
+  <thead><tr><th style="width:26%">Item</th><th>Setting</th></tr></thead>
+  <tbody>
+  <tr><td>Optimizer and schedule</td><td>AdamW, weight decay 0.05; 1 warm-up epoch, then cosine decay to 0; gradient clipping at norm 1.0</td></tr>
+  <tr><td>Learning rate</td><td>1e-4 for pretrained fine-tuning; 1e-3 for SmallCNN (from scratch)</td></tr>
+  <tr><td>Epochs</td><td>at most 30 (pretrained) or 60 (scratch); early stopping when validation macro-F1 has not improved for 8 epochs</td></tr>
+  <tr><td>Batch and precision</td><td>64 images, mixed precision (fp16 AMP); evaluation batches 128</td></tr>
+  <tr><td>Loss</td><td>cross-entropy with label smoothing 0.1</td></tr>
+  <tr><td>Augmentation</td><td><code>rotflip</code> (random angle + flips) for all runs, plus <code>none</code> for the ResNet-50 ablation</td></tr>
+  <tr><td>Checkpoint selection</td><td>the epoch with the best validation macro-F1; the test set is never used for any choice</td></tr>
+  <tr><td>Seed and data</td><td>seed 0, full training split (12,332 images), no hyperparameter tuning yet</td></tr>
+  <tr><td>Classical models</td><td>fitted on the training split; scaler and PCA fitted on train only; XGBoost early-stops on validation log-loss</td></tr>
+  <tr><td>Hardware</td><td>Google Colab, one NVIDIA Tesla T4 (16 GB); 2 sessions, about 3 GPU-hours in total</td></tr>
+  </tbody>
+</table>
+
+<h3 id="s5-3"><span class="num">5.3</span>Evaluation Protocol</h3>
+<ul>
+  <li><b>Metrics.</b> Accuracy, macro-F1 (the selection metric), balanced accuracy (mean per-class recall), per-class
+  precision, recall and F1, and the confusion matrix. All models use the same metric code.</li>
+  <li><b>Same test set.</b> Every model is evaluated once, after training, on the same 2,643 test galaxies. We checked that
+  the galaxy IDs in the prediction files of all seven runs are identical.</li>
+  <li><b>Rotation sweep (E1 pilot).</b> Each test image is rotated by θ ∈ {0°, 15°, …, 345°} (24 angles), with the same
+  geometry as in training: the full 256 image is rotated, then cropped and resized. Multiples of 90° use an exact,
+  interpolation-free rotation, and 0° reproduces the plain test result exactly. From the 24 accuracies we report the mean,
+  the worst case and the <i>orientation sensitivity</i>: the standard deviation of accuracy across angles, where lower
+  means more rotation-robust.</li>
+  <li><b>Uncertainty.</b> With 2,643 test galaxies, the standard error of an accuracy near 0.87 is about
+  √(0.87 · 0.13 / 2643) ≈ 0.7 percentage points. Differences smaller than about 1–1.5 points between single runs are therefore
+  not conclusive. The final results will use 3 seeds and paired statistical tests (Section 7).</li>
+</ul>
+
+<!-- ============================================================ 6 RESULTS -->
+<h2 id="s6"><span class="num">6</span>Results</h2>
+<h3 id="s6-1"><span class="num">6.1</span>Model Comparison</h3>
+<p>Table 5 and Figure 5 compare the seven models; Figure 6 shows their training curves.</p>
+<table class="full nw1 small">
+  <caption><span class="ct"><b>Table 5:</b> Preliminary results (seed 0, default hyperparameters), sorted by validation macro-F1, the
+  metric used for model selection. The selected model is shown in bold. Test set: 2,643 galaxies, identical for every row.</span></caption>
+  <thead><tr><th>Model</th><th class="n">Val macro-F1</th><th class="n">Test accuracy</th><th class="n">Test macro-F1</th><th class="n">Test bal. acc.</th><th class="n">Best / trained epochs</th><th class="n">Train time (T4)</th></tr></thead>
+  <tbody>
+  <tr class="sel"><td>ConvNeXt-T (selected)</td><td class="n">0.878</td><td class="n">0.880</td><td class="n">0.865</td><td class="n">0.861</td><td class="n">19 / 27</td><td class="n">29 min</td></tr>
+  <tr><td>ResNet-50</td><td class="n">0.870</td><td class="n">0.873</td><td class="n">0.858</td><td class="n">0.855</td><td class="n">18 / 26</td><td class="n">25 min</td></tr>
+  <tr><td>ViT-S/16</td><td class="n">0.870</td><td class="n">0.882</td><td class="n">0.870</td><td class="n">0.867</td><td class="n">30 / 30</td><td class="n">21 min</td></tr>
+  <tr><td>SmallCNN (scratch, 128 px)</td><td class="n">0.868</td><td class="n">0.860</td><td class="n">0.844</td><td class="n">0.839</td><td class="n">53 / 60</td><td class="n">14 min</td></tr>
+  <tr><td>ResNet-50, no augmentation</td><td class="n">0.843</td><td class="n">0.840</td><td class="n">0.815</td><td class="n">0.812</td><td class="n">22 / 30</td><td class="n">29 min</td></tr>
+  <tr><td>XGBoost, HOG + colour</td><td class="n">0.621</td><td class="n">0.667</td><td class="n">0.603</td><td class="n">0.597</td><td class="n">–</td><td class="n">&lt; 2 min</td></tr>
+  <tr><td>Logistic regression, HOG + colour</td><td class="n">0.545</td><td class="n">0.576</td><td class="n">0.530</td><td class="n">0.534</td><td class="n">–</td><td class="n">&lt; 2 min</td></tr>
+  </tbody>
+</table>
+
+<figure>
+  <img src="figures/model_comparison.png" alt="model comparison" style="width:78%">
+  <figcaption><span class="ct"><b>Figure 5:</b> Test macro-F1 of all seven models, in the order of their validation macro-F1. Blue:
+  pretrained networks; orange: CNN from scratch; green: classical models on hand-crafted features.</span></figcaption>
+</figure>
+
+<p><b>Observations.</b></p>
+<ul>
+  <li><b>The selected model is ConvNeXt-T</b>, with 88.0% test accuracy and 0.865 test macro-F1. ViT-S is slightly higher
+  on test (0.870), but it was not chosen, because selection uses validation only.</li>
+  <li><b>The three pretrained networks are within about 1 point</b> of each other (0.858–0.870 test macro-F1), which is about
+  the size of the sampling noise. We therefore do not rank them yet. The tuned 3-seed runs will decide.</li>
+  <li><b>SmallCNN trained from scratch is only about 2 points behind</b>, with 20× fewer parameters and 128 px inputs. Its
+  validation curve was still rising late (best epoch 53 of 60, Figure 6), so a longer schedule may help. It also has
+  the largest validation–test gap (0.868 vs. 0.844). With a single seed, part of that gap is probably selection noise.
+  This early result already speaks to our transfer-learning question (E2): on this dataset, pretraining helps, but less
+  than one might expect.</li>
+  <li><b>ViT-S was still improving at its last epoch</b> (30/30), so its untuned schedule is probably too short.</li>
+  <li><b>Deep vs. classical is the largest gap: about 26 points of macro-F1.</b> HOG on a downsampled grayscale image keeps
+  the overall shape but loses colour gradients, faint spiral arms and tidal features. The classical models are untuned
+  and do not use the morphology statistics yet, so they will improve. Their weakest classes are Disturbed and Cigar-shaped
+  (recall 0.14 for XGBoost), the rarest ones.</li>
+</ul>
+
+<figure>
+  <img src="figures/training_curves.png" alt="training curves">
+  <figcaption><span class="ct"><b>Figure 6:</b> Left: validation macro-F1 per epoch; the dot marks the checkpoint selected for each model.
+  Pretrained models reach 0.80–0.85 within 2–4 epochs, while SmallCNN needs about 30 epochs to reach the same level (the
+  axis is cut at 0.45; its first epochs start near 0.18). Right: training (solid) and validation (dashed) loss of ResNet-50
+  with and without augmentation. Without augmentation the training loss reaches the label-smoothing floor (≈ 0.50, dotted)
+  by about epoch 15 while the validation loss stays high: a sign of overfitting. With augmentation the training loss stays
+  higher and the validation loss is lower throughout.</span></figcaption>
+</figure>
+
+<h3 id="s6-2"><span class="num">6.2</span>Per-Class Performance and Errors</h3>
+<p>Table 6 gives the per-class recall of every model, Figure 7 the confusion matrix of the selected model and Table 7
+the most frequent confusions of ConvNeXt-T.</p>
+<table class="full nw1 small">
+  <caption><span class="ct"><b>Table 6:</b> Per-class test recall. Bold: the hardest class for each model.</span></caption>
+  <thead><tr><th>Model</th><th class="n">Dist</th><th class="n">Merg</th><th class="n">RndSm</th><th class="n">InBtw</th><th class="n">Cigar</th><th class="n">Barred</th><th class="n">UnbTight</th><th class="n">UnbLoose</th><th class="n">EdgeNoB</th><th class="n">EdgeB</th></tr></thead>
+  <tbody>
+  <tr><td>ConvNeXt-T (selected)</td><td class="n"><b>0.58</b></td><td class="n">0.93</td><td class="n">0.97</td><td class="n">0.95</td><td class="n">0.80</td><td class="n">0.92</td><td class="n">0.75</td><td class="n">0.79</td><td class="n">0.95</td><td class="n">0.96</td></tr>
+  <tr><td>ResNet-50</td><td class="n"><b>0.48</b></td><td class="n">0.91</td><td class="n">0.95</td><td class="n">0.96</td><td class="n">0.84</td><td class="n">0.87</td><td class="n">0.84</td><td class="n">0.78</td><td class="n">0.98</td><td class="n">0.95</td></tr>
+  <tr><td>ViT-S/16</td><td class="n"><b>0.58</b></td><td class="n">0.94</td><td class="n">0.95</td><td class="n">0.96</td><td class="n">0.84</td><td class="n">0.91</td><td class="n">0.78</td><td class="n">0.79</td><td class="n">0.97</td><td class="n">0.95</td></tr>
+  <tr><td>SmallCNN</td><td class="n"><b>0.41</b></td><td class="n">0.88</td><td class="n">0.93</td><td class="n">0.96</td><td class="n">0.82</td><td class="n">0.89</td><td class="n">0.84</td><td class="n">0.76</td><td class="n">0.96</td><td class="n">0.94</td></tr>
+  <tr><td>ResNet-50, no aug.</td><td class="n"><b>0.37</b></td><td class="n">0.88</td><td class="n">0.93</td><td class="n">0.95</td><td class="n">0.72</td><td class="n">0.88</td><td class="n">0.80</td><td class="n">0.70</td><td class="n">0.94</td><td class="n">0.93</td></tr>
+  <tr><td>XGBoost</td><td class="n"><b>0.14</b></td><td class="n">0.55</td><td class="n">0.89</td><td class="n">0.80</td><td class="n"><b>0.14</b></td><td class="n">0.58</td><td class="n">0.52</td><td class="n">0.61</td><td class="n">0.86</td><td class="n">0.88</td></tr>
+  <tr><td>Logistic regression</td><td class="n"><b>0.18</b></td><td class="n">0.50</td><td class="n">0.77</td><td class="n">0.71</td><td class="n">0.24</td><td class="n">0.50</td><td class="n">0.51</td><td class="n">0.41</td><td class="n">0.78</td><td class="n">0.75</td></tr>
+  </tbody>
+</table>
+
+<figure>
+  <img src="figures/confusion_convnext_tiny_rotflip.png" alt="confusion matrix" style="width:62%">
+  <figcaption><span class="ct"><b>Figure 7:</b> Row-normalized test confusion matrix of the selected model (ConvNeXt-T). The diagonal is the
+  per-class recall.</span></figcaption>
+</figure>
+
+<div class="tbl">
+<div class="tcap"><span class="ct"><b>Table 7:</b> Most frequent confusions of ConvNeXt-T (share of the true class).</span></div>
+<table>
+  <thead><tr><th>True class</th><th>Predicted as</th><th class="n">Rate</th></tr></thead>
+  <tbody>
+  <tr><td>Unbarred Tight Spiral</td><td>Unbarred Loose Spiral</td><td class="n">16.8%</td></tr>
+  <tr><td>Disturbed</td><td>Unbarred Loose Spiral</td><td class="n">12.0%</td></tr>
+  <tr><td>Disturbed</td><td>In-between Round Smooth</td><td class="n">8.9%</td></tr>
+  <tr><td>Cigar Shaped Smooth</td><td>Edge-on with Bulge</td><td class="n">8.0%</td></tr>
+  <tr><td>Disturbed</td><td>Round Smooth</td><td class="n">7.6%</td></tr>
+  <tr><td>Unbarred Loose Spiral</td><td>Disturbed</td><td class="n">6.9%</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The errors match the visual similarities found in the data analysis:</p>
+<ul>
+  <li><b>Disturbed</b> is the hardest class for every model (recall 0.37–0.58). It is a “catch-all” class of irregular
+  galaxies that overlaps with spirals and smooth galaxies.</li>
+  <li>Disturbed ↔ Unbarred Loose Spiral is also the most common label conflict among the duplicates we removed
+  (Section 2.2). The volunteers themselves disagree on these galaxies.</li>
+  <li>Tight vs. Loose spiral is a matter of degree, so it is a boundary case by nature.</li>
+  <li>These results motivate the class-imbalance experiment (E4) and the error analysis.</li>
+</ul>
+
+<h3 id="s6-3"><span class="num">6.3</span>First Orientation Result (Pilot of E1)</h3>
+<p>Figure 8 shows the test accuracy of ResNet-50 at each of the 24 test angles; Table 8 summarizes the sweep.</p>
+<figure>
+  <img src="figures/prelim_accuracy_vs_angle.png" alt="accuracy vs angle" style="width:72%">
+  <figcaption><span class="ct"><b>Figure 8:</b> Test accuracy of ResNet-50 against the rotation angle of the test images, for training
+  with rotation/flip augmentation (orange) and without (blue). Dotted lines: multiples of 90°, where rotations are exact.</span></figcaption>
+</figure>
+
+<div class="tbl">
+<div class="tcap"><span class="ct"><b>Table 8:</b> Rotation sweep over 24 angles.</span></div>
+<table>
+  <thead><tr><th></th><th class="n"><code>rotflip</code></th><th class="n"><code>none</code></th></tr></thead>
+  <tbody>
+  <tr><td>Mean accuracy over angles</td><td class="n">0.876</td><td class="n">0.836</td></tr>
+  <tr><td>Worst accuracy (angle)</td><td class="n">0.869 (330°)</td><td class="n">0.827 (240°)</td></tr>
+  <tr><td>Orientation sensitivity (std)</td><td class="n">0.31 pt</td><td class="n">0.48 pt</td></tr>
+  <tr><td>Mean macro-F1 over angles</td><td class="n">0.859</td><td class="n">0.806</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Two observations stand out:</p>
+<ul>
+  <li><b>Augmentation helps at every angle:</b> +4.0 points of mean accuracy and +5.3 points of mean macro-F1.</li>
+  <li><b>Unexpected: even the model trained without augmentation is almost rotation-robust.</b> Its accuracy varies by
+  only about 2 points over all angles (std 0.48 pt).</li>
+</ul>
+<p><b>Interpretation.</b> We expected the model trained without augmentation to lose accuracy at large angles. It
+did not. The training set already shows galaxies at every orientation (Figure 2), so even without augmentation the
+network learns features that work at any angle. The benefit of <code>rotflip</code> is therefore mostly regularization
+rather than added invariance: without augmentation, ResNet-50 fits the training set within about 15 epochs and overfits
+(Figure 6, right), and it is worse at <i>every</i> angle, including 0°. Single-angle differences of about 1 point are
+within the sampling noise. For example, the unaugmented model’s peak at 180° is not significant with one seed.</p>
+<p>This refines our research question. The interesting comparisons are now:</p>
+<ul>
+  <li>whether TTA-8 or the equivariant CNN add anything on top of augmentation;</li>
+  <li>whether models with weaker built-in robustness behave differently, for example ViT, or the classical features
+  (HOG is orientation-dependent);</li>
+  <li>whether the regularization effect holds across seeds.</li>
+</ul>
+<p>These are exactly the next E1 steps (Section 7).</p>
+
+<h3 id="s6-4"><span class="num">6.4</span>Summary of the Initial Results</h3>
+<ul>
+  <li><b>Selected model.</b> ConvNeXt-T, chosen on validation macro-F1: 0.865 test macro-F1, 88.0% test accuracy
+  (seed 0, untuned).</li>
+  <li><b>Pretrained deep models.</b> All land around 0.86–0.87 macro-F1. A small CNN from scratch is close behind, and
+  hand-crafted features are far behind (about 0.60).</li>
+  <li><b>Orientation.</b> Rotation/flip augmentation improves ResNet-50 by about 4–5 points, mainly as a regularizer.
+  Without it, the model is already nearly rotation-robust.</li>
+  <li><b>Hardest classes.</b> Disturbed, and Unbarred Tight vs. Loose spirals, in every model.</li>
+</ul>
+
+<!-- ============================================================ 7 CHALLENGES -->
+<h2 id="s7"><span class="num">7</span>Challenges, Limitations and Next Steps</h2>
+<h3 id="s7-1"><span class="num">7.1</span>Problems We Faced and How We Solved Them</h3>
+<p>Table 9 lists the main technical and organizational problems so far and how we handled each one.</p>
+<table class="full long">
+  <caption><span class="ct"><b>Table 9:</b> Main technical and organizational problems so far.</span></caption>
+  <thead><tr><th style="width:22%">Problem</th><th style="width:36%">Why it mattered</th><th>What we did</th></tr></thead>
+  <tbody>
+  <tr><td>Duplicate galaxies with conflicting labels</td><td>59 pixel-identical pairs with different labels. If kept, a copy could leak from training into test, or the model would be trained on contradictory labels.</td><td>Sky-coordinate matching before splitting, a sensitivity check at 0.5–5″, and removal of both copies. The decision and the removed IDs are documented.</td></tr>
+  <tr><td>Rotation creates empty corners</td><td>The rotation sweep would measure padding artifacts instead of orientation.</td><td>Rotate the full 256 image, then crop 180 px (&lt; 256/√2). Unit tests check that no padded pixel enters the crop at any angle.</td></tr>
+  <tr><td>Data loading on free GPUs</td><td>Kaggle and Colab give only 2–4 CPU cores. CPU-side augmentation would starve the GPU.</td><td>Images are cached as one <code>uint8</code> memory-mapped array, and all augmentation runs batched on the GPU. Measured ≈ 5,000 images/s, far above any model’s training speed.</td></tr>
+  <tr><td>Repeating a 2.6 GB download and a 12-minute cache build in every session</td><td>Wasted the limited session time of five people.</td><td>A private team Kaggle dataset with the processed cache (plus a Google Drive copy for Colab), detected automatically by the code.</td></tr>
+  <tr><td>Kaggle and Colab moved to Python 3.13</td><td><code>escnn</code> and its dependency <code>lie-learn</code> do not install on 3.13. Our one-line install of all extras failed as a whole, which blocked every run. Kaggle also switched to a new API-token format.</td><td>Split the dependencies into groups (<code>deep</code>, <code>classical</code>, <code>tuning</code>, <code>equivariant</code>), made the notebooks stop immediately on a failed install, and supported both token formats. The escnn runs still need a Python ≤ 3.12 environment (open, see Section 7.2).</td></tr>
+  <tr><td>No free GPUs during the busiest week</td><td>Our Kaggle job waited 11 hours in the queue (queue position ≈ 1,000), and Colab at first reported no GPU backend available.</td><td>We switched to Colab when a T4 became free and ran all seven preliminary models in two sessions (≈ 3 GPU-hours): the most important runs first, a checkpoint every epoch on Google Drive (with resume), and results exported at the end of each session.</td></tr>
+  <tr><td>Free-session time limits (about 2–5 h)</td><td>A disconnect could lose hours of training.</td><td>Checkpoint and resume in the Trainer. A runner notebook executes a priority-ordered command list and exports all new result files as one archive.</td></tr>
+  <tr><td>Five people coding in parallel from day one</td><td>Modules depend on each other (dataset → trainer → models → evaluation).</td><td>Interfaces (“contracts”) were fixed in the plan before coding. Everyone developed against synthetic test data, and CI runs 125 tests on every pull request, so all modules merged within 3 days of each other.</td></tr>
+  <tr><td>Proposal scope too large (TA feedback)</td><td>6 experiments, about 75 full training runs.</td><td>Core / additional / optional tiers: about 48 runs now. The timeline was pulled forward, and experiments started in week 1.</td></tr>
+  </tbody>
+</table>
+
+<h3 id="s7-2"><span class="num">7.2</span>Current Limitations and How We Will Address Them</h3>
+<p>Table 10 lists what is still missing in the current results and the plan to close each gap; Table 11 gives the
+timeline until the final report.</p>
+<table class="full long">
+  <caption><span class="ct"><b>Table 10:</b> Known gaps in the current results and the plan to close each one.</span></caption>
+  <thead><tr><th style="width:24%">Limitation</th><th style="width:30%">Consequence</th><th>Plan</th></tr></thead>
+  <tbody>
+  <tr><td>One seed, default hyperparameters</td><td>Differences below about 1.5 points are not conclusive. The pretrained models cannot be ranked yet.</td><td>Optuna tuning on validation (about 15 trials per model, #15). Final runs with 3 seeds (mean ± std), plus McNemar’s test and paired-bootstrap confidence intervals (#16, #19).</td></tr>
+  <tr><td>The rotation-equivariant CNN has not been trained</td><td>One arm of the main experiment is missing.</td><td>The model is implemented and tested (D4 and C8 groups). We will train it in a Python 3.12 environment, either an older Kaggle image or a separate environment on Colab (#8, #13). Fallback: an exact C4 (90°) group.</td></tr>
+  <tr><td>The orientation study covers only ResNet-50, without test-time augmentation</td><td>RQ1 needs every model family and all three invariance mechanisms.</td><td>The TTA-8 and sweep code is ready. Next: TTA-8 and the 24-angle sweep for all deep models, a sweep for the classical models with features re-extracted on rotated images, and ConvNeXt-T trained without augmentation (#17, #23, #24).</td></tr>
+  <tr><td>The two additional experiments have not started</td><td>RQ2 (transfer) and RQ4 (imbalance) are unanswered.</td><td>The E4 losses and samplers are already implemented and tested (#18). E2 needs only the frozen-backbone option that the configuration already provides (#21). Both are scheduled for milestone M3.</td></tr>
+  <tr><td>Classical models untuned, without morphology features; SVM not run</td><td>The deep-vs-classical gap is probably overstated.</td><td>Add the statmorph features (implemented, with parallel extraction and failure handling), tune LR, SVM and XGBoost with Optuna on validation (#11, #14).</td></tr>
+  <tr><td>Weak recall on Disturbed (0.37–0.58)</td><td>It lowers macro-F1 for every model.</td><td>E4 (weighted CE, focal loss, oversampling) and the confusion analysis across seeds (#18, #25).</td></tr>
+  <tr><td>Not directly comparable with published results</td><td>Literature uses all 17,736 images; we removed 118 ambiguous ones.</td><td>We state this explicitly and compare models only within our own protocol.</td></tr>
+  </tbody>
+</table>
+
+<table class="full">
+  <caption><span class="ct"><b>Table 11:</b> Plan until the final report.</span></caption>
+  <thead><tr><th style="width:27%">Milestone</th><th style="width:10%">Status</th><th style="width:15%">Dates</th><th>Exit criteria</th></tr></thead>
+  <tbody>
+  <tr><td>P1 – Progress report</td><td>done</td><td>by 27 Nov</td><td>Pipeline complete; 7 models trained and compared; first orientation result.</td></tr>
+  <tr><td>M2 – Core experiments</td><td>next</td><td>28 Nov – 13 Dec</td><td>Tuning (#15), 3-seed family comparison (#19), escnn training (#13), E1a with TTA-8 (#17), tuned classical baselines with morphology features (#14).</td></tr>
+  <tr><td>M3 – Additional experiments</td><td></td><td>14 – 27 Dec</td><td>Rotation sweep of every family and the headline figure (#23, #24); E2 transfer learning (#21); E4 class imbalance (#18); confusion analysis (#25). Optional experiments only if time is left.</td></tr>
+  <tr><td>M4 – Final report</td><td></td><td>28 Dec – 3 Jan</td><td>All tables and figures regenerated from committed results; final report and presentation (#27).</td></tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ 8 WORKLOAD -->
+<h2 id="s8"><span class="num">8</span>Workload Distribution and Project Organization</h2>
+<h3 id="s8-1"><span class="num">8.1</span>How We Planned and Organized the Project</h3>
+<p>Right after the proposal we turned it into a written project plan (<code>docs/PROJECT_PLAN.md</code>). It contains the
+research questions and hypotheses; functional and non-functional requirements (reproducibility, no test leakage, fair
+comparison, runs on free GPUs); a frozen experimental protocol; the module interfaces; and a run matrix and a compute
+budget.</p>
+<p>The work was split into 27 GitHub issues, each with tasks, deliverables, acceptance criteria and dependencies.
+Each member owns one technical area (the code modules in it) and the experiments that belong to it, at about
+22 effort points per person (<code>docs/WORK_SEPARATION.md</code>). The owner of a module reviews pull requests that
+touch it. Three practices let all five of us work in parallel from the first day:</p>
+<ol>
+  <li>interfaces agreed in advance, with synthetic test fixtures;</li>
+  <li>small pull requests with CI;</li>
+  <li>a shared run registry, so no training run is duplicated.</li>
+</ol>
+<p>After the TA’s feedback we updated the plan within the same day: new scope tiers, an earlier timeline, and a
+point-by-point response in <code>docs/TA_FEEDBACK.md</code>. A dedicated issue (#42) tracked the progress-report
+runs.</p>
+
+<h3 id="s8-2"><span class="num">8.2</span>Contributions So Far</h3>
+<p>Table 12 lists the contributions of each member up to this report.</p>
+<table class="full long">
+  <caption><span class="ct"><b>Table 12:</b> Contributions of each member up to this report (merged pull requests in brackets).</span></caption>
+  <thead><tr><th style="width:14%">Member</th><th style="width:16%">Role</th><th>Delivered so far</th><th style="width:21%">Next (owner)</th></tr></thead>
+  <tbody>
+  <tr><td>Eren Kerimoğlu</td><td>Data &amp; orientation lead, coordinator</td><td>Repository setup, project plan, work separation and the 27 issues. Data pipeline: download, EDA, deduplication, frozen split, band statistics (#28). Dataset class and GPU preprocessing with the augmentation policies (#29). Team Kaggle dataset (#30). TTA-8 and the rotation sweep (#43). Scope update after the TA feedback (#41) and runner-notebook fixes for Python 3.13 (#44). Ran the seven preliminary trainings on Colab when the Kaggle queues blocked the team (#45, #46). Compiled this report.</td><td>E1a TTA + no-aug runs (#17), E1b sweep and headline figure (#23), report compilation</td></tr>
+  <tr><td>Ege Ural</td><td>Training &amp; evaluation infrastructure</td><td>Training framework: Trainer with AMP, AdamW + warm-up/cosine schedule, early stopping, checkpointing and resume, and the <code>train.py</code> CLI (issue #4). Metrics, prediction files, the shared results schema and <code>evaluate.py</code> (#37). Kaggle and Colab runner notebooks, data hosting and the run registry (#38).</td><td>Aggregation and significance tests (#16), E3 (optional, #20)</td></tr>
+  <tr><td>Yunus Dildar Çelik</td><td>Classical ML &amp; robustness</td><td>HOG and colour feature extraction with caching (#34). Galaxy segmentation and statmorph morphology statistics (#35). PCA pipeline with logistic regression / SVM / XGBoost training and Optuna tuning (#36), which produced the classical baselines in this report.</td><td>Tuned classical baselines (#14), classical orientation sweep (#24), E5 (optional)</td></tr>
+  <tr><td>Berkay Ataman</td><td>Deep model families &amp; transfer</td><td>Model registry, the SmallCNN architecture and the ResNet-50 / ConvNeXt-T / ViT-S wrappers with Grad-CAM layers and linear-probe support (#31). Smoke runs on a Kaggle T4 and the time/memory measurements used to plan the compute budget (#40).</td><td>Optuna tuning (#15), 3-seed family comparison (#19), E2 (#21)</td></tr>
+  <tr><td>Eftelya Çoban</td><td>Equivariance, imbalance, error analysis</td><td>Rotation-equivariant D4/C8 CNN with escnn, with equivariance tests (#32). Weighted cross-entropy, focal loss and oversampling for E4 (#33). Confusion-matrix analysis helpers (#39), used for Figure 7 and Table 7.</td><td>escnn training (#13), E4 (#18), error analysis (#25)</td></tr>
+  </tbody>
+</table>
+<p>Because of the GPU shortage described in Section 7.1, the preliminary training runs were executed
+centrally on one Colab account. They use the code and configurations written by the module owners listed above. The
+tuned and multi-seed runs remain with their owners.</p>
+
+<!-- ============================================================ REFERENCES -->
+<h2 id="refs">References</h2>
+<ol class="refs">
+  <li>H. Leung and J. Bovy, “Galaxy10 DECaLS Dataset,” astroNN documentation. https://astronn.readthedocs.io/en/latest/galaxy10.html</li>
+  <li>R. Dagli, “Astroformer: More Data Might Not Be All You Need for Classification,” arXiv:2304.05350, 2023.</li>
+  <li>S. Pandya, P. Patel, F. O, and J. Blazek, “E(2) Equivariant Neural Networks for Robust Galaxy Morphology Classification,” arXiv:2311.01500, 2023.</li>
+  <li>L. A. A. Lagman, P. C. Naval Jr., and R. C. Reyes, “Classifying Galaxies in the Galaxy10 DECals Dataset Using Inception and Residual CNNs,” arXiv:2606.08826, 2026.</li>
+  <li>C. Szegedy, V. Vanhoucke, S. Ioffe, J. Shlens, and Z. Wojna, “Rethinking the Inception Architecture for Computer Vision,” CVPR, 2016 (label smoothing).</li>
+  <li>I. Loshchilov and F. Hutter, “Decoupled Weight Decay Regularization,” ICLR, 2019 (AdamW).</li>
+  <li>I. Loshchilov and F. Hutter, “SGDR: Stochastic Gradient Descent with Warm Restarts,” ICLR, 2017 (cosine schedule).</li>
+  <li>T. Chen and C. Guestrin, “XGBoost: A Scalable Tree Boosting System,” KDD, 2016.</li>
+  <li>A. Dey et al., “Overview of the DESI Legacy Imaging Surveys,” The Astronomical Journal, 157(5):168, 2019.</li>
+  <li>M. Walmsley et al., “Galaxy Zoo DECaLS: Detailed visual morphology measurements from volunteers and deep learning for 314,000 galaxies,” MNRAS, 509(3):3966–3988, 2022.</li>
+  <li>K. He, X. Zhang, S. Ren, and J. Sun, “Deep Residual Learning for Image Recognition,” CVPR, 2016.</li>
+  <li>Z. Liu, H. Mao, C.-Y. Wu, C. Feichtenhofer, T. Darrell, and S. Xie, “A ConvNet for the 2020s,” CVPR, 2022.</li>
+  <li>A. Dosovitskiy et al., “An Image is Worth 16x16 Words: Transformers for Image Recognition at Scale,” ICLR, 2021.</li>
+  <li>N. Dalal and B. Triggs, “Histograms of Oriented Gradients for Human Detection,” CVPR, 2005.</li>
+  <li>R. Wightman, “PyTorch Image Models (timm),” GitHub repository, 2019. https://github.com/huggingface/pytorch-image-models</li>
+  <li>V. Rodriguez-Gomez et al., “The optical morphologies of galaxies in the IllustrisTNG simulation: a comparison to Pan-STARRS observations,” MNRAS, 483(3):4140–4159, 2019 (statmorph).</li>
+  <li>A. Steiner, A. Kolesnikov, X. Zhai, R. Wightman, J. Uszkoreit, and L. Beyer, “How to train your ViT? Data, Augmentation, and Regularization in Vision Transformers,” TMLR, 2022.</li>
+  <li>G. Cesa, L. Lang, and M. Weiler, “A Program to Build E(N)-Equivariant Steerable CNNs,” ICLR, 2022 (escnn).</li>
+  <li>A. Paszke et al., “PyTorch: An Imperative Style, High-Performance Deep Learning Library,” NeurIPS, 2019.</li>
+  <li>F. Pedregosa et al., “Scikit-learn: Machine Learning in Python,” JMLR, 12:2825–2830, 2011.</li>
+  <li>T. Akiba, S. Sano, T. Yanase, T. Ohta, and M. Koyama, “Optuna: A Next-generation Hyperparameter Optimization Framework,” KDD, 2019.</li>
+  <li>G. Huang, Y. Sun, Z. Liu, D. Sedra, and K. Q. Weinberger, “Deep Networks with Stochastic Depth,” ECCV, 2016.</li>
+  <li>P. Micikevicius et al., “Mixed Precision Training,” ICLR, 2018.</li>
+</ol>
+<!--END-->
+
+</body>
+</html>
