@@ -165,7 +165,8 @@ def run_commands(cmds: list[str] | str, cwd: str | Path) -> None:
 
 def export_results(repo_dir: str | Path, dest: str | Path, newer_than: float, zip_it: bool = True) -> list[Path]:
     """Copy every file under ``<repo>/results/{runs,tables,figures}`` modified after ``newer_than`` (a
-    ``time.time()`` taken before the runs started) to ``<dest>/results/...`` and optionally zip ``dest`` to
+    ``time.time()`` taken before the runs started) to ``<dest>/results/...`` (plus tuned configs under
+    ``<dest>/configs/experiments/``) and optionally zip ``dest`` to
     ``<dest>.zip``. Tables and figures cover scripts that write there, e.g. the rotation sweep (#23).
 
     Returns the exported run folders (``<experiment>/<run_name>/seed<k>``, relative to ``results/runs``).
@@ -174,15 +175,16 @@ def export_results(repo_dir: str | Path, dest: str | Path, newer_than: float, zi
     runs = repo_dir / "results" / "runs"
     run_dirs: set[Path] = set()
     n_files = 0
-    for sub in ("runs", "tables", "figures"):
-        folder = repo_dir / "results" / sub
+    # results/optuna (tuning studies, #15) and the tuned configs written by scripts/tune.py are exported too
+    for folder in [repo_dir / "results" / sub for sub in ("runs", "tables", "figures", "optuna")] + [
+            repo_dir / "configs" / "experiments"]:
         for f in sorted(folder.rglob("*")) if folder.is_dir() else []:
-            if f.is_file() and f.name != ".gitkeep" and f.stat().st_mtime >= newer_than:
+            if f.is_file() and f.name not in (".gitkeep", "README.md") and f.stat().st_mtime >= newer_than:
                 rel = f.relative_to(repo_dir)
                 (dest / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(f, dest / rel)
                 n_files += 1
-                if sub == "runs":
+                if folder == runs:
                     run_dirs.add(f.parent.relative_to(runs))
     if zip_it and n_files:
         shutil.make_archive(str(dest), "zip", root_dir=dest)
