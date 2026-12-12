@@ -5,6 +5,11 @@ Kaggle runner with everything below prefilled: import one, do the setup in its f
 also finds the checkpoint dataset wherever Kaggle mounts it. The `RUN_CMDS` below are for the plain
 `notebooks/kaggle_runner.ipynb` (cell 4). Add or update the rows in `docs/RUNS.md` before each session starts.
 
+**Import by link** (the repo is public, so no download and no GitHub token are needed): kaggle.com → **Create → New
+Notebook** → **File → Import Notebook** → **GitHub** → paste the notebook's GitHub URL, e.g.
+`https://github.com/ErenKerimoglu/CS464_Project/blob/feat/17-23-e1-orientation/notebooks/kaggle_e1_session_a.ipynb`
+(use `blob/main/...` once PR #53 is merged). Then set **GPU T4 x1**, **Internet On**, and add the inputs.
+
 | session | what | GPU time (T4, estimated) | needs |
 |---|---|---:|---|
 | A | TTA-8 + rotation sweeps of the 12 model-family checkpoints (no training) | ~1.5 h | Berkay's `galaxy10-checkpoints` dataset as a 2nd input |
