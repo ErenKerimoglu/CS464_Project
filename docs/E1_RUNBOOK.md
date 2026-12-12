@@ -7,8 +7,7 @@ also finds the checkpoint dataset wherever Kaggle mounts it. The `RUN_CMDS` belo
 
 **Import by link** (the repo is public, so no download and no GitHub token are needed): kaggle.com → **Create → New
 Notebook** → **File → Import Notebook** → **GitHub** → paste the notebook's GitHub URL, e.g.
-`https://github.com/ErenKerimoglu/CS464_Project/blob/feat/17-23-e1-orientation/notebooks/kaggle_e1_session_a.ipynb`
-(use `blob/main/...` once PR #53 is merged). Then set **GPU T4 x1**, **Internet On**, and add the inputs.
+`https://github.com/ErenKerimoglu/CS464_Project/blob/main/notebooks/kaggle_e1_session_a.ipynb`. Then set **GPU T4 x1**, **Internet On**, and add the inputs.
 
 | session | what | GPU time (T4, estimated) | needs |
 |---|---|---:|---|
