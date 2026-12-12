@@ -1,8 +1,9 @@
 # E1 runbook: orientation experiments on Kaggle (#17, #23)
 
-Copy-paste `RUN_CMDS` for `notebooks/kaggle_runner.ipynb` (cell 4). Set up the notebook as described in its first cell
-(GPU T4, Internet on, `galaxy10-decals-processed-v1` input, `GITHUB_TOKEN` secret). Add or update the rows in
-`docs/RUNS.md` before each session starts.
+**Ready-made notebooks:** `notebooks/kaggle_e1_session_a.ipynb` and `notebooks/kaggle_e1_session_b.ipynb` are the
+Kaggle runner with everything below prefilled: import one, do the setup in its first cell, and commit it. Session A
+also finds the checkpoint dataset wherever Kaggle mounts it. The `RUN_CMDS` below are for the plain
+`notebooks/kaggle_runner.ipynb` (cell 4). Add or update the rows in `docs/RUNS.md` before each session starts.
 
 | session | what | GPU time (T4, estimated) | needs |
 |---|---|---:|---|
