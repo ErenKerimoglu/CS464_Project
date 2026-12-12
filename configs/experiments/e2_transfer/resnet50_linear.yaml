@@ -1,0 +1,9 @@
+# E2 (#21) linear probe: frozen ImageNet backbone, only the new head is trained (head LR 1e-3, 20 epochs).
+# Same split, rotflip augmentation and preprocessing as the full fine-tuning runs (experiments/model_family).
+# The frozen backbone runs in eval mode (BatchNorm statistics, dropout and drop-path are not updated).
+defaults:
+- models/resnet50.yaml
+experiment: e2_transfer
+run_name: resnet50_linear
+model: {pretrained: true, freeze_backbone: true, drop_path: 0.0}
+train: {max_epochs: 20, lr: 1.0e-3, head_lr: 1.0e-3}
