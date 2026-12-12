@@ -43,7 +43,7 @@ def test_load_and_mean_std_handle_runs_of_different_length(runs):
     s = m.mean_std(curves["resnet50"])
     assert s["n"].tolist() == [2, 2, 1]
     assert s["mean"].tolist() == pytest.approx([0.3, 0.5, 0.6])
-    assert s["std"].tolist() == pytest.approx([0.1, 0.1, 0.0])  # no NaN where a single seed is left
+    assert s["std"].tolist() == pytest.approx([0.1414213562, 0.1414213562, 0.0])  # no NaN where a single seed is left
 
 
 def test_summary_uses_each_seeds_best_epoch(runs):

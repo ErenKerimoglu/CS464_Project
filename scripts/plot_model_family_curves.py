@@ -39,8 +39,8 @@ def load_curves(runs_root: Path, experiment: str, models=MODELS, metric: str = M
 
 
 def mean_std(curve: pd.DataFrame) -> pd.DataFrame:
-    """Per-epoch mean, std (0 when a single seed is left, NaN band is avoided) and the number of seeds."""
-    return pd.DataFrame({"mean": curve.mean(axis=1), "std": curve.std(axis=1, ddof=0).fillna(0.0),
+    """Per-epoch mean, sample std like aggregate_results (0 when a single seed is left) and the number of seeds."""
+    return pd.DataFrame({"mean": curve.mean(axis=1), "std": curve.std(axis=1, ddof=1).fillna(0.0),
                          "n": curve.notna().sum(axis=1)})
 
 
@@ -49,7 +49,7 @@ def summarize(curves: dict[str, pd.DataFrame]) -> pd.DataFrame:
     for model, curve in curves.items():
         best = curve.max(axis=0)
         rows.append({"model": model, "n_seeds": curve.shape[1], "max_epochs_run": int(curve.notna().sum(axis=0).max()),
-                     "best_val_macro_f1_mean": best.mean(), "best_val_macro_f1_std": best.std(ddof=0)})
+                     "best_val_macro_f1_mean": best.mean(), "best_val_macro_f1_std": best.std(ddof=1)})
     return pd.DataFrame(rows)
 
 
@@ -82,7 +82,6 @@ def plot(curves: dict[str, pd.DataFrame], out_base: Path, metric: str = METRIC) 
     ax.grid(alpha=0.3)
     ax.legend(loc="lower right", frameon=False)
     ax.set_title("Model family: validation macro-F1 (mean ± std over seeds)")
-    fig.tight_layout()
     out_base = Path(out_base)
     out_base.parent.mkdir(parents=True, exist_ok=True)
     paths = []
