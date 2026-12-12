@@ -47,3 +47,19 @@ epochs (full-data models: 192 steps/epoch); the first ConvNeXt epoch includes cu
 `peak_mem_gb` of `train_summary.json` at batch 64. All three pretrained backbones are far above the 60 % val-accuracy
 bar after 2 epochs. The largest batch size that fits a T4 was not measured: at batch 64 the peak is at most 4.6 GB of
 the 15 GB, so 128 should fit for all three.
+
+## escnn model benchmark
+
+Ubuntu WSL, Python 3.12, PyTorch 2.11.0+cu128, NVIDIA GeForce RTX 4060 Laptop
+GPU. Synthetic batch of 32 at each model's configured resolution. Timings
+include the forward pass, cross-entropy and backward pass in FP32. Medians
+use 20 measured iterations after five warm-up iterations.
+
+| Model | Input | Parameters | Forward/backward (ms) |
+|---|---:|---:|---:|
+| SmallCNN | 128 px | 1,175,786 | 48.080 |
+| escnn D4, width 32 | 129 px | 1,388,491 | 389.410 |
+| escnn C8, width 32 | 129 px | 1,388,491 | 390.283 |
+
+Reproduce with `python scripts/benchmark_equivariance.py`. These timings
+exclude data loading and optimizer updates.

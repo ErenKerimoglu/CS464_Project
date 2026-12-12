@@ -4,7 +4,10 @@ from __future__ import annotations
 import pytest
 import torch
 
-from galaxy.models import build_model, list_models
+from galaxy.constants import CONFIGS_DIR
+from galaxy.evaluation.predict import model_from_config
+from galaxy.models import list_models
+from galaxy.utils.config import load_config
 
 pytest.importorskip("escnn")
 pytestmark = pytest.mark.skipif(
@@ -15,8 +18,7 @@ pytestmark = pytest.mark.skipif(
 
 @pytest.fixture
 def d4_model():
-    model = build_model("escnn_d4", num_classes=10, pretrained=False)
-    return model.eval()
+    return model_from_config(load_config(CONFIGS_DIR / "models" / "escnn_d4.yaml")).eval()
 
 
 @pytest.fixture
@@ -38,7 +40,7 @@ def test_d4_rot90_and_flip_invariance(d4_model, batch):
 
 
 def test_c8_exact_rot90_invariance():
-    model = build_model("escnn_c8", num_classes=10, pretrained=False).eval()
+    model = model_from_config(load_config(CONFIGS_DIR / "models" / "escnn_c8.yaml")).eval()
     torch.manual_seed(464)
     batch = torch.randn(2, 3, 129, 129)
     with torch.no_grad():
