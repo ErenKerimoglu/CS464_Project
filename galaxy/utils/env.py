@@ -163,50 +163,114 @@ def run_commands(cmds: list[str] | str, cwd: str | Path) -> None:
             raise subprocess.CalledProcessError(proc.returncode, cmd)
 
 
-def export_results(repo_dir: str | Path, dest: str | Path, newer_than: float, zip_it: bool = True) -> list[Path]:
-    """Copy every file under ``<repo>/results/{runs,tables,figures}`` modified after ``newer_than`` (a
-    ``time.time()`` taken before the runs started) to ``<dest>/results/...`` (plus tuned configs under
-    ``<dest>/configs/experiments/``) and optionally zip ``dest`` to
-    ``<dest>.zip``. Tables and figures cover scripts that write there, e.g. the rotation sweep (#23).
+# Folders whose new or changed files a runner session should hand back (results + tuned configs).
+EXPORT_PATHS = ("results/runs", "results/tables", "results/figures", "results/optuna", "configs/experiments")
+_EXPORT_SKIP = (".gitkeep", "README.md")
 
-    Returns the exported run folders (``<experiment>/<run_name>/seed<k>``, relative to ``results/runs``).
+
+def _git_new_or_modified(repo_dir: Path, paths=EXPORT_PATHS) -> list[Path] | None:
+    """Untracked or modified files under ``paths`` (repo-relative, sorted), per ``git status``; ``None`` if
+    ``repo_dir`` is not a git checkout. Ignored files (checkpoints, ``*.pt``) are never listed."""
+    import subprocess
+
+    try:
+        out = subprocess.run(["git", "-C", str(repo_dir), "status", "--porcelain=v1", "-z", "--untracked-files=all",
+                              "--", *paths], capture_output=True, check=True).stdout.decode("utf-8")
+    except (OSError, subprocess.CalledProcessError):
+        return None
+    files, entries = set(), out.split("\0")
+    i = 0
+    while i < len(entries):
+        entry = entries[i]
+        i += 1
+        if len(entry) < 4:
+            continue
+        status, path = entry[:2], entry[3:]
+        if "R" in status or "C" in status:  # rename/copy: the next entry is the old path
+            i += 1
+        if "D" in status:                   # deleted: nothing to export
+            continue
+        files.add(Path(path))
+    return sorted(files)
+
+
+def _mtime_new_files(repo_dir: Path, newer_than: float, paths=EXPORT_PATHS) -> list[Path]:
+    """Fallback without git: files under ``paths`` modified after ``newer_than``."""
+    files = []
+    for sub in paths:
+        folder = repo_dir / sub
+        files += [f.relative_to(repo_dir) for f in folder.rglob("*")
+                  if f.is_file() and f.stat().st_mtime >= newer_than] if folder.is_dir() else []
+    return sorted(files)
+
+
+def export_results(repo_dir: str | Path, dest: str | Path, newer_than: float | None = None,
+                   zip_it: bool = True) -> list[Path]:
+    """Copy the result files **this session produced** to ``<dest>/<same relative path>`` and zip ``dest``.
+
+    "Produced" means untracked or modified according to ``git status`` under :data:`EXPORT_PATHS`: run folders,
+    tables, figures, Optuna studies and tuned configs. Files that only came with the clone are never exported, so
+    unzipping the archive into a local clone cannot overwrite newer committed work with an old copy. ``newer_than``
+    (a ``time.time()``) is only used when ``repo_dir`` is not a git checkout.
+
+    Returns the exported files, relative to ``repo_dir``.
     """
     repo_dir, dest = Path(repo_dir), Path(dest)
-    runs = repo_dir / "results" / "runs"
-    run_dirs: set[Path] = set()
-    n_files = 0
-    # results/optuna (tuning studies, #15) and the tuned configs written by scripts/tune.py are exported too
-    for folder in [repo_dir / "results" / sub for sub in ("runs", "tables", "figures", "optuna")] + [
-            repo_dir / "configs" / "experiments"]:
-        for f in sorted(folder.rglob("*")) if folder.is_dir() else []:
-            if f.is_file() and f.name not in (".gitkeep", "README.md") and f.stat().st_mtime >= newer_than:
-                rel = f.relative_to(repo_dir)
-                (dest / rel).parent.mkdir(parents=True, exist_ok=True)
-                shutil.copy2(f, dest / rel)
-                n_files += 1
-                if folder == runs:
-                    run_dirs.add(f.parent.relative_to(runs))
-    if zip_it and n_files:
+    files = _git_new_or_modified(repo_dir)
+    if files is None:
+        if newer_than is None:
+            raise ValueError(f"{repo_dir} is not a git checkout; pass newer_than to select files by time")
+        files = _mtime_new_files(repo_dir, newer_than)
+    files = [f for f in files if f.name not in _EXPORT_SKIP and (repo_dir / f).is_file()]
+    for rel in files:
+        (dest / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(repo_dir / rel, dest / rel)
+    if zip_it and files:
         shutil.make_archive(str(dest), "zip", root_dir=dest)
-    return sorted(run_dirs)
+    return files
 
 
-def results_instructions(run_dirs: list[Path], archive: str | Path, commit: str) -> str:
-    """The git steps for committing exported results (CONTRIBUTING → Results workflow)."""
-    if not run_dirs:
+def _git_add_targets(files: list[Path]) -> tuple[list[str], list[str]]:
+    """``(git add targets, experiment names)``: one target per experiment / output folder."""
+    targets, experiments = [], []
+    for f in files:
+        parts = f.parts
+        if parts[:2] == ("results", "runs") and len(parts) > 3:
+            target = "/".join(parts[:3])
+            experiments.append(parts[2])
+        elif parts[:2] == ("results", "figures") and len(parts) > 3:
+            target = "/".join(parts[:3])
+        else:
+            target = "/".join(parts[:2])
+        targets.append(target)
+    return sorted(dict.fromkeys(targets)), sorted(dict.fromkeys(experiments))
+
+
+def results_instructions(files: list[Path], archive: str | Path, commit: str) -> str:
+    """The git steps for committing the files :func:`export_results` returned (CONTRIBUTING → Results workflow)."""
+    if not files:
         return "No new result files were written in this session."
-    experiments = sorted({p.parts[0] for p in run_dirs})
-    branch = f"results/{experiments[0]}" if len(experiments) == 1 else "results/<experiment>"
-    lines = [f"Exported {len(run_dirs)} run folder(s) (code commit {commit}):"]
-    lines += [f"  results/runs/{p.as_posix()}" for p in run_dirs]
+    files = [Path(f) for f in files]
+    run_dirs = sorted({Path(*f.parts[2:5]) for f in files if f.parts[:2] == ("results", "runs") and len(f.parts) > 5})
+    targets, experiments = _git_add_targets(files)
+    tuning = any(f.parts[:2] in (("results", "optuna"), ("configs", "experiments")) for f in files)
+    if len(experiments) == 1:
+        branch = f"results/{experiments[0]}"
+    elif not experiments and tuning:
+        branch = "results/tuning-<model>"
+    else:
+        branch = "results/<experiment>"
+    lines = [f"Exported {len(files)} file(s) (code commit {commit}):"]
+    lines += [f"  run folder   results/runs/{p.as_posix()}" for p in run_dirs]
+    lines += [f"  other        {t}" for t in targets if not t.startswith("results/runs/")]
     lines += [
         "",
         f"1. Download {archive} (Kaggle: Output tab of the saved version · Colab: it is on your Drive).",
         "2. In your local clone:",
         "     git checkout main && git pull",
         f"     git checkout -b {branch}",
-        f"     unzip -o {Path(archive).name} -d .      # extracts into results/runs/...",
-        "     git add " + " ".join(f"results/runs/{e}" for e in experiments),
+        f"     unzip -o {Path(archive).name} -d .      # only files this session produced",
+        "     git add " + " ".join(targets),
         '     git commit -m "Add <experiment> results (#<issue>)"',
         f"     git push -u origin {branch}",
         "3. Open a PR, and update the run's row in docs/RUNS.md (status, checkpoint location, commit).",

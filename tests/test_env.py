@@ -110,33 +110,95 @@ def test_run_commands_streams_and_stops_on_failure(tmp_path, capsys, monkeypatch
     assert "never" not in capsys.readouterr().out
 
 
-def test_export_results_copies_only_new_files(tmp_path):
+def _git(repo, *args):
+    import subprocess
+
+    subprocess.run(["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.com", *args],
+                   check=True, capture_output=True)
+
+
+def _write(path, text="x"):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    return path
+
+
+@pytest.fixture
+def committed_repo(tmp_path):
+    """A git repo whose history already holds results, a tuning study and a tuned config (like a fresh clone)."""
+    repo = tmp_path / "repo"
+    _write(repo / ".gitignore", "*.pt\ncheckpoints/\n")
+    _write(repo / "results/runs/prelim/resnet50/seed0/eval_test.json", "{}")
+    _write(repo / "results/optuna/resnet50.db", "study-v1")
+    _write(repo / "configs/experiments/model_family/resnet50.yaml", "lr: 1e-4")
+    _write(repo / "results/runs/.gitkeep", "")
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "init")
+    return repo
+
+
+def test_export_ignores_files_that_came_with_the_clone(committed_repo, tmp_path):
+    """Regression (#48 review): the notebooks take SESSION_START before cloning, so mtimes cannot tell new from old."""
     import time
+
+    files = env.export_results(committed_repo, tmp_path / "export", newer_than=time.time() - 3600)
+    assert files == []
+    assert not (tmp_path / "export.zip").exists()
+    assert env.results_instructions(files, "x.zip", "abc").startswith("No new result files")
+
+
+def test_export_copies_only_what_the_session_produced(committed_repo, tmp_path):
     import zipfile
 
-    repo = tmp_path / "repo"
-    old = repo / "results" / "runs" / "model_family" / "resnet50" / "seed0" / "eval_test.json"
-    old.parent.mkdir(parents=True)
-    old.write_text("{}")
-    os.utime(old, (0, 0))                         # committed earlier, untouched in this session
-    start = time.time() - 1
-    new_dir = repo / "results" / "runs" / "e3_data_eff" / "small_cnn_f010" / "seed1"
-    new_dir.mkdir(parents=True)
+    repo = committed_repo
     for name in ("eval_test.json", "preds_test.npz", "train_log.csv"):
-        (new_dir / name).write_text("x")
-    table = repo / "results" / "tables" / "rotation_sweep_summary.csv"   # e.g. written by run_rotation_sweep.py
-    table.parent.mkdir(parents=True)
-    table.write_text("x")
+        _write(repo / "results/runs/e3_data_eff/small_cnn_f010/seed1" / name)
+    _write(repo / "results/runs/e3_data_eff/small_cnn_f010/seed1/best.pt")        # ignored: never exported
+    _write(repo / "results/tables/rotation_sweep_summary.csv")                     # new table
+    _write(repo / "results/optuna/resnet50.db", "study-v2")                        # resumed study (modified)
+    (repo / "configs/experiments/model_family/resnet50.yaml").unlink()             # deleted: nothing to export
 
     dest = tmp_path / "export"
-    run_dirs = env.export_results(repo, dest, newer_than=start)
-    assert [p.as_posix() for p in run_dirs] == ["e3_data_eff/small_cnn_f010/seed1"]
-    assert (dest / "results/runs/e3_data_eff/small_cnn_f010/seed1/train_log.csv").exists()
-    assert not (dest / "results/runs/model_family").exists()
+    files = [f.as_posix() for f in env.export_results(repo, dest)]
+    assert files == ["results/optuna/resnet50.db",
+                     "results/runs/e3_data_eff/small_cnn_f010/seed1/eval_test.json",
+                     "results/runs/e3_data_eff/small_cnn_f010/seed1/preds_test.npz",
+                     "results/runs/e3_data_eff/small_cnn_f010/seed1/train_log.csv",
+                     "results/tables/rotation_sweep_summary.csv"]
+    assert (dest / "results/optuna/resnet50.db").read_text() == "study-v2"
+    assert not (dest / "results/runs/prelim").exists()                            # committed, untouched
     with zipfile.ZipFile(tmp_path / "export.zip") as z:
-        assert "results/runs/e3_data_eff/small_cnn_f010/seed1/eval_test.json" in z.namelist()
-        assert "results/tables/rotation_sweep_summary.csv" in z.namelist()
+        assert "results/runs/e3_data_eff/small_cnn_f010/seed1/best.pt" not in z.namelist()
 
-    text = env.results_instructions(run_dirs, tmp_path / "export.zip", "abc1234")
-    assert "git checkout -b results/e3_data_eff" in text and "git add results/runs/e3_data_eff" in text
-    assert env.results_instructions([], "x.zip", "abc").startswith("No new result files")
+    text = env.results_instructions(files, tmp_path / "export.zip", "abc1234")
+    assert "git checkout -b results/e3_data_eff" in text
+    assert "git add results/optuna results/runs/e3_data_eff results/tables" in text
+    assert "run folder   results/runs/e3_data_eff/small_cnn_f010/seed1" in text
+
+
+def test_instructions_for_a_tuning_only_session(committed_repo, tmp_path):
+    """Regression (#48 review): a tune.py-only session used to print 'No new result files were written'."""
+    repo = committed_repo
+    _write(repo / "results/optuna/vit_small.db")
+    _write(repo / "results/optuna/vit_small.json")
+    _write(repo / "results/figures/tuning/vit_small_history.png")
+    _write(repo / "configs/experiments/model_family/vit_small.yaml")
+    files = env.export_results(repo, tmp_path / "export")
+    text = env.results_instructions(files, tmp_path / "export.zip", "abc1234")
+    assert len(files) == 4 and "No new result files" not in text
+    assert "git checkout -b results/tuning-<model>" in text
+    assert "git add configs/experiments results/figures/tuning results/optuna" in text
+
+
+def test_export_falls_back_to_mtime_outside_git(tmp_path):
+    import time
+
+    repo = tmp_path / "plain"
+    old = _write(repo / "results/runs/a/b/seed0/eval_test.json")
+    os.utime(old, (0, 0))
+    _write(repo / "results/runs/a/c/seed0/eval_test.json")
+    files = env.export_results(repo, tmp_path / "export", newer_than=time.time() - 60)
+    assert [f.as_posix() for f in files] == ["results/runs/a/c/seed0/eval_test.json"]
+    with pytest.raises(ValueError, match="not a git checkout"):
+        env.export_results(repo, tmp_path / "export2")
