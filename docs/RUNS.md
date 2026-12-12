@@ -63,3 +63,7 @@ use 20 measured iterations after five warm-up iterations.
 
 Reproduce with `python scripts/benchmark_equivariance.py`. These timings
 exclude data loading and optimizer updates.
+
+For the #13 smoke run, width-32 D4 trained on 1,238 images (10% of the training
+split), with AMP and a batch size of 32. The first training epoch, including
+validation, took 56.9 seconds and peaked at 3.586 GB of allocated GPU memory.

@@ -14,6 +14,22 @@ except ImportError:  # Package is optional and registers no model when escnn is 
 from galaxy.models.registry import register_model
 
 
+def _load_conv_cache(conv, state_dict, prefix, *_):
+    """Keep strict checkpoint loading independent of escnn's transient convolution buffers."""
+    for name in ("filter", "expanded_bias"):
+        cached = getattr(conv, name, None)
+        if cached is None:
+            state_dict.pop(prefix + name, None)
+        else:
+            state_dict[prefix + name] = cached
+
+
+def _refresh_conv_cache(conv, _incompatible_keys):
+    if not conv.training:
+        with torch.no_grad():
+            conv.train().eval()
+
+
 class EquivariantCNN(nn.Module):
     """A regular-representation steerable CNN for D4 or C8 inputs."""
 
@@ -50,15 +66,17 @@ class EquivariantCNN(nn.Module):
         for index, channels in enumerate(widths):
             out_type = enn.FieldType(self.r2_act, [self.r2_act.regular_repr] * channels)
             kernel_size = 7 if index == 0 else 5
+            conv = enn.R2Conv(
+                in_type, out_type, kernel_size=kernel_size, padding=kernel_size // 2, bias=False,
+            )
+            if hasattr(conv, "register_load_state_dict_pre_hook"):
+                conv.register_load_state_dict_pre_hook(_load_conv_cache)
+            else:  # PyTorch 2.1 exposes only the private registration method.
+                conv._register_load_state_dict_pre_hook(_load_conv_cache, with_module=True)
+            conv.register_load_state_dict_post_hook(_refresh_conv_cache)
             blocks.append(
                 enn.SequentialModule(
-                    enn.R2Conv(
-                        in_type,
-                        out_type,
-                        kernel_size=kernel_size,
-                        padding=kernel_size // 2,
-                        bias=False,
-                    ),
+                    conv,
                     enn.InnerBatchNorm(out_type),
                     enn.ReLU(out_type, inplace=True),
                 )
