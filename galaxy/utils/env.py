@@ -271,6 +271,13 @@ def results_instructions(files: list[Path], archive: str | Path, commit: str) ->
         f"     git checkout -b {branch}",
         f"     unzip -o {Path(archive).name} -d .      # only files this session produced",
         "     git add " + " ".join(targets),
+    ]
+    if run_dirs:    # new runs change the generated tables; CI fails if they were not regenerated (#16)
+        lines += [
+            "     python scripts/aggregate_results.py      # regenerate results/tables (CI checks they are current)",
+            "     git add results/tables results/figures",
+        ]
+    lines += [
         '     git commit -m "Add <experiment> results (#<issue>)"',
         f"     git push -u origin {branch}",
         "3. Open a PR, and update the run's row in docs/RUNS.md (status, checkpoint location, commit).",
