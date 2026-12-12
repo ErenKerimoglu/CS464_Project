@@ -224,3 +224,69 @@ def load_evals(pattern: str = "**/eval_*.json", root: Path = RUNS_DIR):
     df = pd.DataFrame(rows)
     return df.sort_values(["experiment", "run_name", "eval_name", "seed"], na_position="last",
                           key=lambda s: s.astype(str) if s.name != "seed" else s).reset_index(drop=True)
+
+
+# ----------------------------------------------------------------------------- schema check (#16, used by CI)
+_REQUIRED_KEYS = ("experiment", "run_name", "seed", "model", "eval_name", "split", "split_version", "git_commit",
+                  "timestamp", "config", "metrics", "extra")
+_PER_CLASS = ("per_class_recall", "per_class_precision", "per_class_f1")
+
+
+def validate_eval_file(path: Path, check_preds: bool = True) -> list[str]:
+    """Problems with one ``eval_<name>.json`` (empty list = valid): schema keys, metric shapes and consistency,
+    split version, file/folder names, and the matching ``preds_<name>.npz``."""
+    path = Path(path)
+    try:
+        rec = load_eval(path)
+    except (OSError, json.JSONDecodeError) as e:
+        return [f"{path}: unreadable ({e})"]
+    errs = [f"missing key '{k}'" for k in _REQUIRED_KEYS if k not in rec]
+    if errs:
+        return [f"{path}: {e}" for e in errs]
+    m, n_cls = rec["metrics"] or {}, len(CLASS_SHORT)
+    expected_name = path.stem.removeprefix("eval_")
+    if rec["eval_name"] != expected_name:
+        errs.append(f"eval_name '{rec['eval_name']}' does not match the file name ('{expected_name}')")
+    if rec["split_version"] != SPLIT_VERSION:
+        errs.append(f"split_version '{rec['split_version']}' (expected '{SPLIT_VERSION}')")
+    ids = parse_run_dir(path.parent)
+    for key, value in ids.items():
+        if rec[key] != value:
+            errs.append(f"{key}={rec[key]!r} but the folder says {value!r}")
+    missing = [k for k in ("accuracy", "macro_f1", "balanced_accuracy", "n_samples", "confusion_matrix", *_PER_CLASS)
+               if k not in m]
+    if missing:
+        return [f"{path}: {e}" for e in errs + [f"metrics.{k} missing" for k in missing]]
+    for key in _PER_CLASS:
+        if len(m[key]) != n_cls:
+            errs.append(f"metrics.{key} has {len(m[key])} entries (expected {n_cls})")
+    cm = np.asarray(m["confusion_matrix"])
+    if cm.shape != (n_cls, n_cls):
+        errs.append(f"confusion_matrix shape {cm.shape} (expected {(n_cls, n_cls)})")
+    else:
+        if int(cm.sum()) != int(m["n_samples"]):
+            errs.append(f"confusion_matrix sums to {int(cm.sum())} but n_samples={m['n_samples']}")
+        elif m["n_samples"] and abs(np.trace(cm) / m["n_samples"] - m["accuracy"]) > 1e-6:
+            errs.append("accuracy does not match the confusion matrix")
+    for key in ("accuracy", "macro_f1", "balanced_accuracy"):
+        if not (isinstance(m[key], (int, float)) and 0.0 <= m[key] <= 1.0):
+            errs.append(f"metrics.{key}={m[key]!r} is not in [0, 1]")
+    if check_preds:
+        npz = path.with_name(f"preds_{expected_name}.npz")
+        if not npz.exists():
+            errs.append(f"{npz.name} is missing")
+        else:
+            with np.load(npz) as z:
+                if not {"probs", "y_true", "orig_index"} <= set(z.files):
+                    errs.append(f"{npz.name} lacks probs/y_true/orig_index")
+                elif not (len(z["probs"]) == len(z["y_true"]) == len(z["orig_index"]) == m["n_samples"]):
+                    errs.append(f"{npz.name} length does not match n_samples={m['n_samples']}")
+    return [f"{path}: {e}" for e in errs]
+
+
+def validate_results(root: Path = RUNS_DIR, check_preds: bool = True) -> list[str]:
+    """:func:`validate_eval_file` for every result file under ``root``."""
+    errs = []
+    for path in sorted(Path(root).glob("**/eval_*.json")):
+        errs += validate_eval_file(path, check_preds)
+    return errs

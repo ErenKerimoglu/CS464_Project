@@ -52,6 +52,8 @@ Result files are small (metrics JSON, float16 predictions, logs) and are committ
    git checkout -b results/<experiment>             # e.g. results/e3_data_eff
    unzip -o results_export.zip -d .                 # extracts into results/runs/<experiment>/<run_name>/seed<k>/
    git add results/runs/<experiment>
+   python scripts/aggregate_results.py              # regenerate results/tables (CI checks they are current)
+   git add results/tables results/figures
    git commit -m "Add <experiment> results (#<issue>)"
    git push -u origin results/<experiment>
    ```

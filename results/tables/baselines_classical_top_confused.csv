@@ -1,0 +1,17 @@
+run_name,n_seeds,true_class,predicted_class,rate
+logreg_hog_color,1,Cigar Shaped Smooth,Edge-on with Bulge,0.24
+logreg_hog_color,1,Disturbed,Unbarred Loose Spiral,0.234177
+logreg_hog_color,1,Unbarred Tight Spiral,Unbarred Loose Spiral,0.227106
+logreg_hog_color,1,Cigar Shaped Smooth,In-between Round Smooth,0.22
+logreg_hog_color,1,Unbarred Loose Spiral,Unbarred Tight Spiral,0.164524
+logreg_hog_color,1,Disturbed,In-between Round Smooth,0.151899
+logreg_hog_color,1,Unbarred Loose Spiral,Barred Spiral,0.1491
+logreg_hog_color,1,Barred Spiral,Unbarred Loose Spiral,0.147059
+xgboost_hog_color,1,Unbarred Tight Spiral,Unbarred Loose Spiral,0.32967
+xgboost_hog_color,1,Disturbed,Unbarred Loose Spiral,0.316456
+xgboost_hog_color,1,Cigar Shaped Smooth,In-between Round Smooth,0.28
+xgboost_hog_color,1,Cigar Shaped Smooth,Edge-on with Bulge,0.26
+xgboost_hog_color,1,Barred Spiral,Unbarred Loose Spiral,0.19281
+xgboost_hog_color,1,Disturbed,Round Smooth,0.183544
+xgboost_hog_color,1,Disturbed,In-between Round Smooth,0.132911
+xgboost_hog_color,1,Merging,Unbarred Loose Spiral,0.119565

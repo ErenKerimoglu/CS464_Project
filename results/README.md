@@ -70,3 +70,26 @@ df = load_evals()                                               # one row per ev
 * Deep models: `galaxy.evaluation.predict.evaluate(model, loader, preprocess, run_dir, eval_name, config, ...)` does
   predict → metrics → `save_eval`; `scripts/evaluate.py --run-dir <run> --eval test` re-evaluates a run from its
   `best.pt`. Use `eval_name_for(...)` to build names, so `test_rot045` / `test_blur_s2` / `test_tta8` stay consistent.
+
+## Tables, figures and significance tests (#16)
+```bash
+python scripts/aggregate_results.py              # regenerate every table + comparison figure (byte-identical reruns)
+python scripts/aggregate_results.py --check      # schema check of every result file (also a CI step)
+python scripts/aggregate_results.py --compare prelim/resnet50_rotflip prelim/resnet50_none
+# prelim/resnet50_rotflip vs prelim/resnet50_none [test, 1 seed]: Δ macro_f1 = +0.043 (95% CI +0.028 to +0.059);
+# McNemar p = 3e-07 (188 galaxies only A gets right, 100 only B)
+```
+* `tables/<experiment>.csv|md`: every run and evaluation of the experiment, mean ± std over seeds (one value =
+  one seed), per-class recall, rotation-sweep summary and the most confused class pairs (`<experiment>_top_confused.csv`).
+  The `.md` lists warnings: fewer than 3 seeds (deep models, XGBoost), mixed commits or split versions.
+* `tables/main_table.*` (model families, once `model_family` runs exist) and `tables/prelim_model_comparison.*`:
+  one row per run, sorted by **val** macro-F1 (the selection metric), plus the bar chart in `figures/`. The selections
+  are the `COMPARISONS` in `galaxy/analysis/aggregate.py`.
+* `tests/test_aggregation.py` fails when a committed table differs from what the script generates: re-run it and
+  commit the result. Never edit a table by hand.
+* Significance (PROJECT_PLAN §3.4) lives in `galaxy.analysis.stats_tests`: `mcnemar` (exact binomial below 25
+  discordant pairs, else continuity-corrected chi-square; seeds pooled), `paired_bootstrap` (same resample for both
+  models and all seeds, metric averaged over seeds, 95 % percentile CI) and `compare_runs`.
+* Figures use `galaxy.analysis.plotting`: `set_style()`, one fixed hue per model family (`MODEL_COLORS`,
+  colour-vision-safe order), variants as line style or hatch, `save_fig()` (PDF + PNG, 300 dpi).
+
