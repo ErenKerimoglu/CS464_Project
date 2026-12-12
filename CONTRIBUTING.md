@@ -43,14 +43,15 @@ Do not push directly to `main`. Do not force-push shared branches.
 
 ## Results workflow
 Result files are small (metrics JSON, float16 predictions, logs) and are committed. Checkpoints never are.
-1. The last cell of the runner notebook copies every result file written in that session to `results_export/`,
-   zips it, and prints the exact git commands. Download `results_export.zip` (Kaggle: **Output** tab of the saved
-   version · Colab: it is in your Drive folder).
+1. The last cell of the runner notebook copies the files that session produced (new or changed according to
+   `git status`, under `results/` and `configs/experiments/`) to `results_export/`, zips it, and prints the exact
+   git commands. Files that only came with the clone are left out, so unzipping never overwrites newer work.
+   Download `results_export.zip` (Kaggle: **Output** tab of the saved version · Colab: it is in your Drive folder).
 2. In your local clone:
    ```bash
    git checkout main && git pull
    git checkout -b results/<experiment>             # e.g. results/e3_data_eff
-   unzip -o results_export.zip -d .                 # extracts into results/runs/<experiment>/<run_name>/seed<k>/
+   unzip -o results_export.zip -d .                 # extracts into results/... (and configs/experiments/)
    git add results/runs/<experiment>
    git commit -m "Add <experiment> results (#<issue>)"
    git push -u origin results/<experiment>
