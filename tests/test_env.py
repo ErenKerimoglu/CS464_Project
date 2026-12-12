@@ -175,6 +175,12 @@ def test_export_copies_only_what_the_session_produced(committed_repo, tmp_path):
     assert "git checkout -b results/e3_data_eff" in text
     assert "git add results/optuna results/runs/e3_data_eff results/tables" in text
     assert "run folder   results/runs/e3_data_eff/small_cnn_f010/seed1" in text
+    # new runs → regenerate the tables before committing, as CONTRIBUTING says (#16)
+    lines = text.splitlines()
+    regen = next(i for i, ln in enumerate(lines) if "python scripts/aggregate_results.py" in ln)
+    assert "git add results/optuna" in lines[regen - 1]
+    assert lines[regen + 1].strip() == "git add results/tables results/figures"
+    assert "git commit" in lines[regen + 2]
 
 
 def test_instructions_for_a_tuning_only_session(committed_repo, tmp_path):
@@ -189,6 +195,7 @@ def test_instructions_for_a_tuning_only_session(committed_repo, tmp_path):
     assert len(files) == 4 and "No new result files" not in text
     assert "git checkout -b results/tuning-<model>" in text
     assert "git add configs/experiments results/figures/tuning results/optuna" in text
+    assert "aggregate_results.py" not in text          # no runs → the tables are unchanged
 
 
 def test_export_falls_back_to_mtime_outside_git(tmp_path):

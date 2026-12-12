@@ -36,6 +36,9 @@ Do not push directly to `main`. Do not force-push shared branches.
      `RUN_CMDS`, then *Run All* (short runs) or *Save Version → Save & Run All* (long runs, up to 12 h in the
      background). Checkpoints go to `/kaggle/working/checkpoints`.
    * [`notebooks/colab_runner.ipynb`](notebooks/colab_runner.ipynb): same, with checkpoints on Google Drive.
+   * The repo is private, so both runners clone with a GitHub token stored as the secret `GITHUB_TOKEN`: a
+     **classic** token with the `repo` scope (fine-grained tokens only cover repos you own). Setup is at the top of
+     each notebook. Without it, the first cell fails with `could not read Username for 'https://github.com'`.
    * After a session ends, run the same commands with `--resume`. On Kaggle, first attach the previous version's
      output and set `RESUME_FROM`. Training continues exactly from `last.pt`, including `train_log.csv`.
 4. Commit the results (below). Upload the `best.pt` of shared runs (model family, escnn) to the team checkpoint
