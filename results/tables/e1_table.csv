@@ -1,0 +1,9 @@
+model,variant,tta,experiment,run_name,n_seeds,accuracy_mean,accuracy_std,macro_f1_mean,macro_f1_std
+resnet50,rotflip,False,model_family,resnet50,3,0.869088,0.00421322,0.857245,0.00477708
+resnet50,rotflip,True,model_family,resnet50,3,0.879556,0.00456127,0.868608,0.00227477
+convnext_tiny,rotflip,False,model_family,convnext_tiny,3,0.872619,0.00288976,0.860592,0.00281835
+convnext_tiny,rotflip,True,model_family,convnext_tiny,3,0.881952,0.00272838,0.869928,0.00366875
+vit_small,rotflip,False,model_family,vit_small,3,0.872367,0.00367481,0.860933,0.00654904
+vit_small,rotflip,True,model_family,vit_small,3,0.878799,0.0018664,0.865551,0.00267351
+small_cnn,rotflip,False,model_family,small_cnn,3,0.832009,0.0423913,0.809368,0.0443872
+small_cnn,rotflip,True,model_family,small_cnn,3,0.838946,0.0364882,0.82224,0.0347143
