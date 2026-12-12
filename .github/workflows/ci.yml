@@ -24,3 +24,5 @@ jobs:
         run: ruff check .
       - name: Pytest
         run: pytest -m "not gpu and not slow"
+      - name: Result files match the schema (#16)
+        run: python scripts/aggregate_results.py --check

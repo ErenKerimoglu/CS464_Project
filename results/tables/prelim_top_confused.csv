@@ -1,0 +1,41 @@
+run_name,n_seeds,true_class,predicted_class,rate
+convnext_tiny_rotflip,1,Unbarred Tight Spiral,Unbarred Loose Spiral,0.168498
+convnext_tiny_rotflip,1,Disturbed,Unbarred Loose Spiral,0.120253
+convnext_tiny_rotflip,1,Disturbed,In-between Round Smooth,0.0886076
+convnext_tiny_rotflip,1,Cigar Shaped Smooth,Edge-on with Bulge,0.08
+convnext_tiny_rotflip,1,Disturbed,Round Smooth,0.0759494
+convnext_tiny_rotflip,1,Unbarred Loose Spiral,Disturbed,0.0694087
+convnext_tiny_rotflip,1,Disturbed,Barred Spiral,0.0632911
+convnext_tiny_rotflip,1,Unbarred Loose Spiral,Unbarred Tight Spiral,0.0539846
+resnet50_none,1,Disturbed,Unbarred Loose Spiral,0.234177
+resnet50_none,1,Unbarred Tight Spiral,Unbarred Loose Spiral,0.142857
+resnet50_none,1,Unbarred Loose Spiral,Unbarred Tight Spiral,0.131105
+resnet50_none,1,Disturbed,In-between Round Smooth,0.107595
+resnet50_none,1,Disturbed,Barred Spiral,0.101266
+resnet50_none,1,Cigar Shaped Smooth,Edge-on with Bulge,0.1
+resnet50_none,1,Disturbed,Round Smooth,0.0759494
+resnet50_none,1,Cigar Shaped Smooth,In-between Round Smooth,0.06
+resnet50_rotflip,1,Disturbed,Unbarred Loose Spiral,0.240506
+resnet50_rotflip,1,Unbarred Loose Spiral,Unbarred Tight Spiral,0.118252
+resnet50_rotflip,1,Unbarred Tight Spiral,Unbarred Loose Spiral,0.106227
+resnet50_rotflip,1,Disturbed,In-between Round Smooth,0.0886076
+resnet50_rotflip,1,Disturbed,Round Smooth,0.0632911
+resnet50_rotflip,1,Cigar Shaped Smooth,Edge-on with Bulge,0.06
+resnet50_rotflip,1,Disturbed,Unbarred Tight Spiral,0.0506329
+resnet50_rotflip,1,Disturbed,Barred Spiral,0.0443038
+small_cnn_rotflip,1,Disturbed,Unbarred Loose Spiral,0.196203
+small_cnn_rotflip,1,Unbarred Loose Spiral,Unbarred Tight Spiral,0.115681
+small_cnn_rotflip,1,Disturbed,In-between Round Smooth,0.107595
+small_cnn_rotflip,1,Unbarred Tight Spiral,Unbarred Loose Spiral,0.0989011
+small_cnn_rotflip,1,Disturbed,Barred Spiral,0.0949367
+small_cnn_rotflip,1,Disturbed,Round Smooth,0.0759494
+small_cnn_rotflip,1,Cigar Shaped Smooth,In-between Round Smooth,0.06
+small_cnn_rotflip,1,Cigar Shaped Smooth,Edge-on with Bulge,0.06
+vit_small_rotflip,1,Unbarred Tight Spiral,Unbarred Loose Spiral,0.14652
+vit_small_rotflip,1,Disturbed,Unbarred Loose Spiral,0.139241
+vit_small_rotflip,1,Disturbed,In-between Round Smooth,0.0949367
+vit_small_rotflip,1,Unbarred Loose Spiral,Unbarred Tight Spiral,0.0848329
+vit_small_rotflip,1,Unbarred Loose Spiral,Disturbed,0.0642674
+vit_small_rotflip,1,Cigar Shaped Smooth,In-between Round Smooth,0.06
+vit_small_rotflip,1,Cigar Shaped Smooth,Edge-on with Bulge,0.06
+vit_small_rotflip,1,Disturbed,Barred Spiral,0.056962
