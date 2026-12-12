@@ -10,6 +10,7 @@ the GPU quota across accounts (PROJECT_PLAN §7). Maintained by everyone, set up
 | prelim | resnet50_rotflip, resnet50_none (30 epochs max, 100 % data) + test rotation sweep, 24 angles (#23) | 0 | Eren | Colab (free T4) / eren | done | Eren's Drive: `CS464_galaxy/checkpoints/prelim/resnet50_{rotflip,none}/seed0/` | 6db5495 |
 | prelim | convnext_tiny_rotflip, vit_small_rotflip, small_cnn_rotflip (default recipe, 100 % data) | 0 | Eren (for #42, on behalf of Berkay / Eftelya / Ege) | Colab (free T4) / eren | done | Eren's Drive: `CS464_galaxy/checkpoints/prelim/<run_name>/seed0/` | e985ba9 |
 | baselines_classical | logreg_hog_color, xgboost_hog_color (default params, untuned, no morphology) | 0 | Eren (for #42, on behalf of Yunus) | Colab / eren | done | no checkpoint (refit from `data/features` cache) | e985ba9 |
+| tuning | small_cnn, resnet50, vit_small, convnext_tiny: Optuna studies, 15 trials x 8 epochs on 50 % of the train split, val macro-F1 (#15) | 0 | Berkay | Kaggle / berkay | done | no checkpoints (trial runs are deleted); studies committed in `results/optuna/<model>.db` | 59d0eae |
 | debug | small_cnn (runner dry run, #10, example row) | 0 | Ege | Kaggle / egeural | planned | Kaggle output of `kaggle-runner` v1 → `checkpoints/debug/small_cnn/seed0/` | – |
 
 Status values: `planned` · `running` · `done` · `failed (reason)` · `results merged (#PR)`.

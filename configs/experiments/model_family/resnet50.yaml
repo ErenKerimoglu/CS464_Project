@@ -1,0 +1,11 @@
+# Tuned by scripts/tune.py (study 'resnet50', #15). Best val macro-F1 0.8515 vs default 0.8515
+# on the short tuning schedule (8 epochs, train fraction 0.5). Full-length runs use the base config's epochs.
+defaults:
+- models/resnet50.yaml
+experiment: model_family
+run_name: resnet50
+train:
+  lr: 0.0001
+  weight_decay: 0.05
+loss:
+  label_smoothing: 0.1

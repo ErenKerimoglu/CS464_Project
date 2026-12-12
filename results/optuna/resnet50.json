@@ -1,0 +1,25 @@
+{
+  "study": "resnet50",
+  "model": "resnet50",
+  "metric": "val_macro_f1",
+  "seed": 0,
+  "epochs": 8,
+  "train_fraction": 0.5,
+  "n_trials": 15,
+  "n_complete": 4,
+  "n_pruned": 11,
+  "best_value": 0.8514740304181508,
+  "best_params": {
+    "train.lr": 0.0001,
+    "train.weight_decay": 0.05,
+    "loss.label_smoothing": 0.1
+  },
+  "best_trial": 0,
+  "default_value": 0.8514740304181508,
+  "default_params": {
+    "train.lr": 0.0001,
+    "train.weight_decay": 0.05,
+    "loss.label_smoothing": 0.1
+  },
+  "best_beats_or_equals_default": true
+}
