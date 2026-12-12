@@ -1,0 +1,240 @@
+{
+  "experiment": "model_family",
+  "run_name": "vit_small",
+  "seed": 2,
+  "model": "vit_small",
+  "eval_name": "test_rot255",
+  "split": "test",
+  "split_version": "v1",
+  "git_commit": "3835b17",
+  "timestamp": "2026-12-12T17:57:21",
+  "config": {
+    "experiment": "model_family",
+    "run_name": "vit_small",
+    "data": {
+      "split_version": "v1",
+      "fraction": 1.0,
+      "batch_size": 64,
+      "eval_batch_multiplier": 2,
+      "num_workers": 4,
+      "in_memory": true,
+      "pin_memory": true
+    },
+    "preprocess": {
+      "policy": "rotflip",
+      "crop": 180,
+      "out_size": 224
+    },
+    "model": {
+      "name": "vit_small",
+      "pretrained": true,
+      "drop_path": 0.07669,
+      "freeze_backbone": false
+    },
+    "train": {
+      "max_epochs": 30,
+      "lr": 0.0001958,
+      "head_lr": null,
+      "weight_decay": 0.007502,
+      "warmup_epochs": 1,
+      "grad_clip": 1.0,
+      "amp": true,
+      "early_stopping_patience": 8,
+      "monitor": "val_macro_f1"
+    },
+    "loss": {
+      "name": "ce",
+      "label_smoothing": 0.1,
+      "focal_gamma": 2.0,
+      "class_weight_beta": 1.0
+    },
+    "sampler": {
+      "name": "shuffle"
+    },
+    "eval": {
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    "_meta": {
+      "config_path": "configs/experiments/model_family/vit_small.yaml"
+    },
+    "seed": 2
+  },
+  "metrics": {
+    "accuracy": 0.8804388951948543,
+    "macro_f1": 0.8694505739697167,
+    "balanced_accuracy": 0.8678499786961096,
+    "per_class_recall": [
+      0.6265822784810127,
+      0.9420289855072463,
+      0.9493670886075949,
+      0.9405940594059405,
+      0.84,
+      0.8594771241830066,
+      0.8095238095238095,
+      0.8020565552699229,
+      0.9624413145539906,
+      0.9464285714285714
+    ],
+    "per_class_precision": [
+      0.6513157894736842,
+      0.9027777777777778,
+      0.9422110552763819,
+      0.9163987138263665,
+      0.8936170212765957,
+      0.8855218855218855,
+      0.8065693430656934,
+      0.8167539267015707,
+      0.9360730593607306,
+      0.9636363636363636
+    ],
+    "per_class_f1": [
+      0.6387096774193548,
+      0.9219858156028369,
+      0.9457755359394704,
+      0.9283387622149837,
+      0.8659793814432989,
+      0.8723051409618575,
+      0.8080438756855575,
+      0.8093385214007781,
+      0.9490740740740742,
+      0.9549549549549549
+    ],
+    "confusion_matrix": [
+      [
+        99,
+        5,
+        6,
+        14,
+        1,
+        9,
+        4,
+        17,
+        2,
+        1
+      ],
+      [
+        4,
+        260,
+        4,
+        2,
+        1,
+        1,
+        2,
+        1,
+        1,
+        0
+      ],
+      [
+        3,
+        2,
+        375,
+        0,
+        0,
+        3,
+        8,
+        4,
+        0,
+        0
+      ],
+      [
+        6,
+        2,
+        0,
+        285,
+        1,
+        2,
+        4,
+        3,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        0,
+        4,
+        42,
+        0,
+        0,
+        0,
+        2,
+        1
+      ],
+      [
+        9,
+        7,
+        3,
+        1,
+        0,
+        263,
+        6,
+        13,
+        0,
+        4
+      ],
+      [
+        5,
+        0,
+        7,
+        3,
+        0,
+        5,
+        221,
+        30,
+        2,
+        0
+      ],
+      [
+        22,
+        8,
+        3,
+        2,
+        1,
+        7,
+        26,
+        312,
+        5,
+        3
+      ],
+      [
+        1,
+        1,
+        0,
+        0,
+        1,
+        1,
+        2,
+        1,
+        205,
+        1
+      ],
+      [
+        2,
+        3,
+        0,
+        0,
+        0,
+        6,
+        1,
+        1,
+        2,
+        265
+      ]
+    ],
+    "n_samples": 2643
+  },
+  "extra": {
+    "rotation_deg": 255.0,
+    "corruption": null,
+    "severity": null,
+    "tta": null,
+    "n_params": 21669514,
+    "train_time_s": 1189.4,
+    "peak_mem_gb": 2.625,
+    "best_epoch": 27,
+    "epochs_trained": 30
+  }
+}
