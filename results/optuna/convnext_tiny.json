@@ -1,0 +1,27 @@
+{
+  "study": "convnext_tiny",
+  "model": "convnext_tiny",
+  "metric": "val_macro_f1",
+  "seed": 0,
+  "epochs": 8,
+  "train_fraction": 0.5,
+  "n_trials": 15,
+  "n_complete": 3,
+  "n_pruned": 12,
+  "best_value": 0.8702821531470575,
+  "best_params": {
+    "train.lr": 0.00019578897201212982,
+    "train.weight_decay": 0.007501954443620123,
+    "loss.label_smoothing": 0.1,
+    "model.drop_path": 0.07668830376515555
+  },
+  "best_trial": 2,
+  "default_value": 0.849351781461953,
+  "default_params": {
+    "train.lr": 0.0001,
+    "train.weight_decay": 0.05,
+    "loss.label_smoothing": 0.1,
+    "model.drop_path": 0.1
+  },
+  "best_beats_or_equals_default": true
+}

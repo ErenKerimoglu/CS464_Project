@@ -1,0 +1,11 @@
+# Tuned by scripts/tune.py (study 'small_cnn', #15). Best val macro-F1 0.6910 vs default 0.6714
+# on the short tuning schedule (8 epochs, train fraction 0.5). Full-length runs use the base config's epochs.
+defaults:
+- models/small_cnn.yaml
+experiment: model_family
+run_name: small_cnn
+train:
+  lr: 0.0006466
+  weight_decay: 0.02694
+loss:
+  label_smoothing: 0.0

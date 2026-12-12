@@ -1,0 +1,13 @@
+# Tuned by scripts/tune.py (study 'convnext_tiny', #15). Best val macro-F1 0.8703 vs default 0.8494
+# on the short tuning schedule (8 epochs, train fraction 0.5). Full-length runs use the base config's epochs.
+defaults:
+- models/convnext_tiny.yaml
+experiment: model_family
+run_name: convnext_tiny
+train:
+  lr: 0.0001958
+  weight_decay: 0.007502
+loss:
+  label_smoothing: 0.1
+model:
+  drop_path: 0.07669
