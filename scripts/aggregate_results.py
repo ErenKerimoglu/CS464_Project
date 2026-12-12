@@ -4,6 +4,8 @@
     python scripts/aggregate_results.py --check               # validate every result file (CI); writes nothing
     python scripts/aggregate_results.py --compare prelim/resnet50_rotflip prelim/resnet50_none
                                                                # paired bootstrap + McNemar, one line for the report
+    python scripts/aggregate_results.py --compare <run> <run> --eval test_tta8 --eval-b test
+                                                               # same checkpoints, with vs without TTA-8 (#17)
 
 Tables are generated, never edited by hand: re-run this script after adding results and commit what changes.
 """
@@ -26,6 +28,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     p.add_argument("--compare", nargs=2, metavar=("RUN_A", "RUN_B"),
                    help="significance of A vs B: '<experiment>/<run_name>' or a run/seed folder")
     p.add_argument("--eval", default="test", help="eval name for --compare (default: test)")
+    p.add_argument("--eval-b", default=None,
+                   help="eval name of RUN_B for --compare (default: --eval); e.g. --eval test_tta8 --eval-b test")
     p.add_argument("--metric", default="macro_f1", choices=("macro_f1", "accuracy", "balanced_accuracy"))
     p.add_argument("--n-boot", type=int, default=2000)
     return p.parse_args(argv)
@@ -46,7 +50,8 @@ def main(argv=None) -> int:
     if args.compare:
         from galaxy.analysis.stats_tests import compare_runs
 
-        compare_runs(*args.compare, eval_name=args.eval, metric=args.metric, n=args.n_boot, root=args.root)
+        compare_runs(*args.compare, eval_name=args.eval, metric=args.metric, n=args.n_boot, root=args.root,
+                     eval_name_b=args.eval_b)
         return 0
 
     from galaxy.analysis.aggregate import write_all

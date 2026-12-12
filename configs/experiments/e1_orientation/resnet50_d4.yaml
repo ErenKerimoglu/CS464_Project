@@ -1,0 +1,6 @@
+# E1a (#17, optional): exact dihedral augmentation (8 lossless rot90/flip views) instead of continuous rotations.
+# Compare with model_family/resnet50 (rotflip) to see whether interpolation-free D4 augmentation is enough.
+defaults: [../model_family/resnet50.yaml]
+experiment: e1_orientation
+run_name: resnet50_d4
+preprocess: {policy: d4}
