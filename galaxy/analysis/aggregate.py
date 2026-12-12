@@ -10,6 +10,7 @@ Outputs (``results/tables``):
 * one comparison table per entry of :data:`COMPARISONS` (``main_table``, ``prelim_model_comparison``): one row per
   run with val macro-F1 (the selection metric), test accuracy / macro-F1 / balanced accuracy, parameters, train time
   and per-class test recall, sorted by **val** macro-F1, plus a bar chart of test macro-F1.
+* the E1 orientation tables and headline figure (``e1_table``, ``e1_rotation``; see :mod:`.orientation`).
 """
 from __future__ import annotations
 
@@ -308,4 +309,7 @@ def write_all(df: pd.DataFrame, tables_dir: Path, figures_dir: Path | None = Non
         written += [csv, md]
         if figures_dir is not None and comp.figure:
             written += plot_comparison(table, comp, Path(figures_dir) / comp.figure)
+    from .orientation import write_e1  # E1 synthesis tables + headline figure (#17, #23)
+
+    written += write_e1(agg, df, tables_dir, figures_dir)
     return written, warnings

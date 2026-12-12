@@ -13,6 +13,9 @@ the GPU quota across accounts (PROJECT_PLAN §7). Maintained by everyone, set up
 | tuning | small_cnn, resnet50, vit_small, convnext_tiny: Optuna studies, 15 trials x 8 epochs on 50 % of the train split, val macro-F1 (#15) | 0 | Berkay | Kaggle / berkay | done | no checkpoints (trial runs are deleted); studies committed in `results/optuna/<model>.db` | 59d0eae |
 | model_family | small_cnn, resnet50, convnext_tiny, vit_small: tuned configs from #15, 100 % data, `rotflip` (#19) | 0, 1, 2 | Berkay | Kaggle / berkay | done (12/12) | Kaggle dataset `berkay63/galaxy10-checkpoints` (private, link sharing: https://kaggle.com/datasets/3a0247626bb97769dbd76303b722a60defad501c57c40db58b8ea02266885458 , open it while logged in to Kaggle, then add it as a notebook input): `model_family/<model>/seed<k>/best.pt` only (12 files, no `last.pt`). Attach it as input and set `GALAXY_CKPT_DIR=/kaggle/input/galaxy10-checkpoints` | cec6a24 |
 | debug | small_cnn (runner dry run, #10, example row) | 0 | Ege | Kaggle / egeural | planned | Kaggle output of `kaggle-runner` v1 → `checkpoints/debug/small_cnn/seed0/` | – |
+| e1_orientation | evaluation only: TTA-8 + 24-angle sweep of the 12 model_family checkpoints, TTA-8 sweep (0–75°) of resnet50 (#17, #23; session A of `docs/E1_RUNBOOK.md`) | 0, 1, 2 | Eren | Kaggle / eren | planned | no new checkpoints (uses `berkay63/galaxy10-checkpoints`) | – |
+| e1_orientation | resnet50_none, convnext_tiny_none: tuned configs from #15, 100 % data, `none` policy, + TTA-8 and sweeps (#17; session B) | 0, 1, 2 | Eren | Kaggle / eren | planned | – | – |
+| e1_orientation | *(optional)* vit_small_none, resnet50_d4 (#17; session C) | 0, 1, 2 | Eren | Kaggle / eren | planned | – | – |
 
 Status values: `planned` · `running` · `done` · `failed (reason)` · `results merged (#PR)`.
 

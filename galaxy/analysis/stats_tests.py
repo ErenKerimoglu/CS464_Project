@@ -149,12 +149,14 @@ def resolve_run(run, root: Path = RUNS_DIR) -> dict[int, Path]:
     return seeds
 
 
-def load_paired_preds(run_a, run_b, eval_name: str = "test", root: Path = RUNS_DIR) -> dict:
+def load_paired_preds(run_a, run_b, eval_name: str = "test", root: Path = RUNS_DIR,
+                      eval_name_b: str | None = None) -> dict:
     """Predictions of both runs on the same galaxies, aligned by ``orig_index`` and paired by seed.
 
     Seeds present in both runs are paired. A run with a single seed (e.g. a deterministic classical model) is
     paired with every seed of the other run, so no seed of the multi-seed run is dropped. Returns
     ``{"probs_a", "probs_b"}`` of shape ``(S, N, C)``, ``"y_true"`` ``(N,)``, ``"seeds_a"``, ``"seeds_b"``.
+    ``eval_name_b`` (default: ``eval_name``) compares two evaluations, e.g. ``test_tta8`` vs ``test`` of one run.
     """
     from galaxy.evaluation.results import load_preds
 
@@ -169,15 +171,15 @@ def load_paired_preds(run_a, run_b, eval_name: str = "test", root: Path = RUNS_D
     if not pairs:
         raise ValueError(f"no common seeds: {sorted(sa)} vs {sorted(sb)}")
 
-    def aligned(seed_dir: Path) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-        p = load_preds(seed_dir, eval_name)
+    def aligned(seed_dir: Path, name: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+        p = load_preds(seed_dir, name)
         order = np.argsort(p["orig_index"], kind="stable")
         return p["probs"][order], p["y_true"][order], p["orig_index"][order]
 
     probs_a, probs_b, ref = [], [], None
     for s_a, s_b in pairs:
-        pa, ya, ia = aligned(sa[s_a])
-        pb, yb, ib = aligned(sb[s_b])
+        pa, ya, ia = aligned(sa[s_a], eval_name)
+        pb, yb, ib = aligned(sb[s_b], eval_name_b or eval_name)
         if not (np.array_equal(ia, ib) and np.array_equal(ya, yb)):
             raise ValueError(f"{sa[s_a]} and {sb[s_b]} were not evaluated on the same galaxies")
         if ref is not None and not np.array_equal(ref, ia):
@@ -197,13 +199,15 @@ def _label(run) -> str:
 
 
 def compare_runs(run_a, run_b, eval_name: str = "test", metric: str = "macro_f1", n: int = 2000, seed: int = 0,
-                 root: Path = RUNS_DIR, verbose: bool = True) -> dict:
-    """Paired bootstrap + McNemar for two runs; prints and returns a one-line summary (``"summary"`` key)."""
-    d = load_paired_preds(run_a, run_b, eval_name, root)
+                 root: Path = RUNS_DIR, verbose: bool = True, eval_name_b: str | None = None) -> dict:
+    """Paired bootstrap + McNemar for two runs; prints and returns a one-line summary (``"summary"`` key).
+    ``eval_name_b`` sets B's evaluation (default: ``eval_name``), e.g. A = ``test_tta8``, B = ``test``."""
+    d = load_paired_preds(run_a, run_b, eval_name, root, eval_name_b=eval_name_b)
     boot = paired_bootstrap(d["probs_a"], d["probs_b"], d["y_true"], metric=metric, n=n, seed=seed)
     mc = mcnemar(d["probs_a"], d["probs_b"], d["y_true"])
     k = boot["n_seeds"]
-    summary = (f"{_label(run_a)} vs {_label(run_b)} [{eval_name}, {k} seed{'s' if k > 1 else ''}]: "
+    evals = eval_name if eval_name_b in (None, eval_name) else f"{eval_name} vs {eval_name_b}"
+    summary = (f"{_label(run_a)} vs {_label(run_b)} [{evals}, {k} seed{'s' if k > 1 else ''}]: "
                f"Δ {metric} = {boot['delta']:+.3f} (95% CI {boot['ci_low']:+.3f} to {boot['ci_high']:+.3f}); "
                f"McNemar p = {mc['p_value']:.2g} ({mc['b01']} galaxies only A gets right, {mc['b10']} only B)")
     if verbose:
