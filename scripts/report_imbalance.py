@@ -2,11 +2,11 @@
 from __future__ import annotations
 
 import argparse
+import os
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from matplotlib.figure import Figure
 
 from galaxy.analysis.plotting import save_fig, set_style
 from galaxy.analysis.stats_tests import compare_runs
@@ -24,6 +24,10 @@ SEEDS = (0, 1, 2)
 
 
 def main() -> None:
+    # The report writes files and can run in a Python environment separate from the notebook kernel.
+    os.environ["MPLBACKEND"] = "Agg"
+    from matplotlib.figure import Figure
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=RUNS_DIR)
     parser.add_argument("--tables-dir", type=Path, default=TABLES_DIR)
