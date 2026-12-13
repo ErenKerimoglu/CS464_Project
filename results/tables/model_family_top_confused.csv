@@ -1,0 +1,33 @@
+run_name,n_seeds,true_class,predicted_class,rate
+convnext_tiny,3,Disturbed,Unbarred Loose Spiral,0.170886
+convnext_tiny,3,Unbarred Tight Spiral,Unbarred Loose Spiral,0.144078
+convnext_tiny,3,Disturbed,In-between Round Smooth,0.0970464
+convnext_tiny,3,Unbarred Loose Spiral,Unbarred Tight Spiral,0.0814053
+convnext_tiny,3,Disturbed,Barred Spiral,0.0675105
+convnext_tiny,3,Disturbed,Round Smooth,0.0654008
+convnext_tiny,3,Unbarred Loose Spiral,Disturbed,0.0599829
+convnext_tiny,3,Cigar Shaped Smooth,In-between Round Smooth,0.04
+resnet50,3,Disturbed,Unbarred Loose Spiral,0.149789
+resnet50,3,Unbarred Tight Spiral,Unbarred Loose Spiral,0.125763
+resnet50,3,Unbarred Loose Spiral,Unbarred Tight Spiral,0.0934019
+resnet50,3,Disturbed,In-between Round Smooth,0.0886076
+resnet50,3,Unbarred Loose Spiral,Disturbed,0.0694087
+resnet50,3,Disturbed,Barred Spiral,0.056962
+resnet50,3,Disturbed,Unbarred Tight Spiral,0.0506329
+resnet50,3,Disturbed,Round Smooth,0.0485232
+small_cnn,3,Disturbed,Unbarred Loose Spiral,0.160338
+small_cnn,3,Unbarred Loose Spiral,Unbarred Tight Spiral,0.115681
+small_cnn,3,Cigar Shaped Smooth,Edge-on with Bulge,0.113333
+small_cnn,3,Disturbed,In-between Round Smooth,0.0991561
+small_cnn,3,Unbarred Loose Spiral,Disturbed,0.0968295
+small_cnn,3,Unbarred Tight Spiral,Unbarred Loose Spiral,0.0854701
+small_cnn,3,Disturbed,Barred Spiral,0.0843882
+small_cnn,3,Disturbed,Round Smooth,0.0822785
+vit_small,3,Unbarred Tight Spiral,Unbarred Loose Spiral,0.155067
+vit_small,3,Disturbed,Unbarred Loose Spiral,0.139241
+vit_small,3,Disturbed,In-between Round Smooth,0.0949367
+vit_small,3,Unbarred Loose Spiral,Unbarred Tight Spiral,0.0899743
+vit_small,3,Cigar Shaped Smooth,In-between Round Smooth,0.0666667
+vit_small,3,Unbarred Loose Spiral,Disturbed,0.0634105
+vit_small,3,Disturbed,Barred Spiral,0.0632911
+vit_small,3,Disturbed,Round Smooth,0.0485232

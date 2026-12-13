@@ -1,0 +1,240 @@
+{
+  "experiment": "e2_transfer",
+  "run_name": "resnet50_linear",
+  "seed": 2,
+  "model": "resnet50",
+  "eval_name": "test",
+  "split": "test",
+  "split_version": "v1",
+  "git_commit": "unknown",
+  "timestamp": "2026-12-12T20:11:53",
+  "config": {
+    "experiment": "e2_transfer",
+    "run_name": "resnet50_linear",
+    "data": {
+      "split_version": "v1",
+      "fraction": 1.0,
+      "batch_size": 64,
+      "eval_batch_multiplier": 2,
+      "num_workers": 4,
+      "in_memory": true,
+      "pin_memory": true
+    },
+    "preprocess": {
+      "policy": "rotflip",
+      "crop": 180,
+      "out_size": 224
+    },
+    "model": {
+      "name": "resnet50",
+      "pretrained": true,
+      "drop_path": 0.0,
+      "freeze_backbone": true
+    },
+    "train": {
+      "max_epochs": 20,
+      "lr": 0.001,
+      "head_lr": 0.001,
+      "weight_decay": 0.05,
+      "warmup_epochs": 1,
+      "grad_clip": 1.0,
+      "amp": true,
+      "early_stopping_patience": 8,
+      "monitor": "val_macro_f1"
+    },
+    "loss": {
+      "name": "ce",
+      "label_smoothing": 0.1,
+      "focal_gamma": 2.0,
+      "class_weight_beta": 1.0
+    },
+    "sampler": {
+      "name": "shuffle"
+    },
+    "eval": {
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    "_meta": {
+      "config_path": "configs/experiments/e2_transfer/resnet50_linear.yaml"
+    },
+    "seed": 2
+  },
+  "metrics": {
+    "accuracy": 0.5724555429436247,
+    "macro_f1": 0.5123784536540843,
+    "balanced_accuracy": 0.5176264882510938,
+    "per_class_recall": [
+      0.2088607594936709,
+      0.605072463768116,
+      0.8151898734177215,
+      0.49834983498349833,
+      0.04,
+      0.5424836601307189,
+      0.5421245421245421,
+      0.35218508997429304,
+      0.7934272300469484,
+      0.7785714285714286
+    ],
+    "per_class_precision": [
+      0.39759036144578314,
+      0.4785100286532951,
+      0.5457627118644067,
+      0.58984375,
+      0.25,
+      0.515527950310559,
+      0.5229681978798587,
+      0.5637860082304527,
+      0.8407960199004975,
+      0.7077922077922078
+    ],
+    "per_class_f1": [
+      0.2738589211618257,
+      0.5344,
+      0.6538071065989848,
+      0.5402504472271914,
+      0.06896551724137932,
+      0.5286624203821655,
+      0.5323741007194245,
+      0.4335443037974683,
+      0.8164251207729469,
+      0.7414965986394557
+    ],
+    "confusion_matrix": [
+      [
+        33,
+        21,
+        26,
+        19,
+        0,
+        10,
+        9,
+        29,
+        1,
+        10
+      ],
+      [
+        3,
+        167,
+        44,
+        13,
+        1,
+        8,
+        9,
+        14,
+        4,
+        13
+      ],
+      [
+        5,
+        26,
+        322,
+        20,
+        0,
+        7,
+        12,
+        3,
+        0,
+        0
+      ],
+      [
+        1,
+        31,
+        102,
+        151,
+        1,
+        2,
+        4,
+        6,
+        1,
+        4
+      ],
+      [
+        1,
+        4,
+        5,
+        26,
+        2,
+        0,
+        0,
+        1,
+        1,
+        10
+      ],
+      [
+        8,
+        20,
+        25,
+        10,
+        0,
+        166,
+        46,
+        22,
+        2,
+        7
+      ],
+      [
+        5,
+        13,
+        25,
+        1,
+        1,
+        44,
+        148,
+        29,
+        4,
+        3
+      ],
+      [
+        24,
+        38,
+        27,
+        7,
+        3,
+        82,
+        53,
+        137,
+        7,
+        11
+      ],
+      [
+        3,
+        7,
+        0,
+        0,
+        0,
+        0,
+        1,
+        1,
+        169,
+        32
+      ],
+      [
+        0,
+        22,
+        14,
+        9,
+        0,
+        3,
+        1,
+        1,
+        12,
+        218
+      ]
+    ],
+    "n_samples": 2643
+  },
+  "extra": {
+    "rotation_deg": null,
+    "corruption": null,
+    "severity": null,
+    "tta": null,
+    "n_params": 23528522,
+    "train_time_s": 413.2,
+    "peak_mem_gb": 0.91,
+    "best_epoch": 14,
+    "epochs_trained": 20
+  }
+}

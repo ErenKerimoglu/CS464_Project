@@ -1,0 +1,33 @@
+run_name,n_seeds,true_class,predicted_class,rate
+resnet50_linear,3,Cigar Shaped Smooth,In-between Round Smooth,0.526667
+resnet50_linear,3,In-between Round Smooth,Round Smooth,0.321232
+resnet50_linear,3,Disturbed,Unbarred Loose Spiral,0.244726
+resnet50_linear,3,Cigar Shaped Smooth,Edge-on with Bulge,0.193333
+resnet50_linear,3,Merging,Round Smooth,0.179952
+resnet50_linear,3,Barred Spiral,Unbarred Tight Spiral,0.178649
+resnet50_linear,3,Disturbed,Round Smooth,0.166667
+resnet50_linear,3,Unbarred Loose Spiral,Barred Spiral,0.166238
+resnet50_scratch,3,Disturbed,Unbarred Loose Spiral,0.162447
+resnet50_scratch,3,Unbarred Tight Spiral,Unbarred Loose Spiral,0.120879
+resnet50_scratch,3,Unbarred Loose Spiral,Unbarred Tight Spiral,0.0994002
+resnet50_scratch,3,Disturbed,In-between Round Smooth,0.0886076
+resnet50_scratch,3,Unbarred Loose Spiral,Disturbed,0.0711225
+resnet50_scratch,3,Disturbed,Barred Spiral,0.0611814
+resnet50_scratch,3,Barred Spiral,Unbarred Loose Spiral,0.0533769
+resnet50_scratch,3,Cigar Shaped Smooth,Edge-on with Bulge,0.0533333
+vit_small_linear,3,Cigar Shaped Smooth,In-between Round Smooth,0.406667
+vit_small_linear,3,In-between Round Smooth,Round Smooth,0.289329
+vit_small_linear,3,Disturbed,Unbarred Loose Spiral,0.267932
+vit_small_linear,3,Cigar Shaped Smooth,Edge-on with Bulge,0.22
+vit_small_linear,3,Unbarred Tight Spiral,Barred Spiral,0.203907
+vit_small_linear,3,Unbarred Loose Spiral,Barred Spiral,0.172237
+vit_small_linear,3,Unbarred Loose Spiral,Unbarred Tight Spiral,0.161954
+vit_small_linear,3,Merging,Round Smooth,0.147343
+vit_small_scratch,3,In-between Round Smooth,Round Smooth,0.407041
+vit_small_scratch,3,Disturbed,Unbarred Loose Spiral,0.35654
+vit_small_scratch,3,Cigar Shaped Smooth,Edge-on with Bulge,0.246667
+vit_small_scratch,3,Unbarred Tight Spiral,Unbarred Loose Spiral,0.224664
+vit_small_scratch,3,Merging,Round Smooth,0.22343
+vit_small_scratch,3,Cigar Shaped Smooth,In-between Round Smooth,0.22
+vit_small_scratch,3,Disturbed,Round Smooth,0.206751
+vit_small_scratch,3,Unbarred Loose Spiral,Unbarred Tight Spiral,0.182519
