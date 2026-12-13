@@ -1,6 +1,6 @@
 <!-- Draft (#17, #23, owner: Eren). Every number must come from results/tables/{e1_table,e1_rotation}.md and
      `scripts/aggregate_results.py --compare`; regenerate with `python scripts/aggregate_results.py`.
-     Sessions A and B are in. TODO markers wait for escnn (#13), the classical sweeps (#24) and optional session C. -->
+     Sessions A, B and C are in. TODO markers wait for escnn (#13) and the classical sweeps (#24). -->
 
 # E1: Does orientation matter?
 
@@ -18,8 +18,8 @@ and which of three ways of building it in helps most:
 Everything except the factor under study is held fixed. The `none` runs use the tuned model-family hyperparameters
 (#15) and only switch the augmentation policy off, and TTA-8 is evaluated on the same checkpoints.
 
-**E1a** compares the policies on the standard test set (`none`: ResNet-50 and ConvNeXt-T; `rotflip` and TTA-8: all
-four families; 3 seeds each).
+**E1a** compares the policies on the standard test set (`none`: ResNet-50, ConvNeXt-T and ViT-S; exact `d4`:
+ResNet-50; `rotflip` and TTA-8: all four families; 3 seeds each).
 **E1b** rotates every test image by 0°, 15°, …, 345°. The full 256 px image is rotated and then centre-cropped to 180
 px, so no padded corner enters the input. For each angle we record the accuracy, then summarise each model by its
 mean and worst-case accuracy over the angles and by its *orientation sensitivity* (the std over the 24 angles). At
@@ -46,12 +46,14 @@ time. Its gain (about one point for the CNNs) is two to three times larger than 
 pretrained families (at most 0.004, none significant; see the model-family section).
 
 **Rotation/flip augmentation is the largest orientation-related effect.** Switching it off, with all other
-hyperparameters unchanged, costs about three points of test macro-F1 on the *unrotated* test set:
+hyperparameters unchanged, costs about three points of test macro-F1 on the *unrotated* test set for the CNNs, and
+almost eight points for the ViT:
 
 | model | no aug. | no aug. + TTA-8 | rot/flip | rot/flip + TTA-8 | Δ augmentation (95 % CI), McNemar p |
 |---|---:|---:|---:|---:|---|
 | ResNet-50 | 0.829 ± 0.009 | 0.835 ± 0.005 | 0.857 ± 0.005 | 0.869 ± 0.002 | +0.029 (+0.017 to +0.040), 4 × 10⁻⁷ |
 | ConvNeXt-T | 0.828 ± 0.011 | 0.845 ± 0.007 | 0.861 ± 0.003 | 0.870 ± 0.004 | +0.033 (+0.023 to +0.044), 9 × 10⁻¹⁵ |
+| ViT-S/16 | 0.784 ± 0.011 | 0.821 ± 0.023 | 0.861 ± 0.007 | 0.866 ± 0.003 | +0.077 (+0.064 to +0.090), 4 × 10⁻⁴¹ |
 
 (`aggregate_results.py --compare model_family/<m> e1_orientation/<m>_none`.) TTA-8 also helps the models trained
 without augmentation: +0.018 for ConvNeXt-T (+0.010 to +0.026), and +0.006 for ResNet-50, where the interval touches
@@ -59,9 +61,23 @@ zero (−0.002 to +0.016). TTA-8 cannot replace augmentation, though: ResNet-50 
 evaluated with TTA-8 stays 0.022 below the plain rot/flip model (−0.034 to −0.010). The two are complementary:
 the best result of the study (0.869-0.870) combines both.
 
-**Caveat.** Without augmentation the two models train very differently. ConvNeXt-T overfits quickly, and early
-stopping picks epochs 4-12. ResNet-50 instead reaches its best validation score at epochs 25-29 of 30, so it may
-have gained a little more with a longer schedule. We kept the tuned schedule fixed for a controlled comparison. For
+**The ViT depends on augmentation far more than the CNNs.** With rot/flip augmentation the three pretrained families
+are tied (0.857-0.861). Without it, ViT-S/16 falls 4.5 points behind both CNNs (0.784 vs 0.828-0.829), and TTA-8 recovers
+almost half of that loss (+0.037, +0.027 to +0.047). This is the inductive-bias difference the model-family comparison
+could not show. Convolutions are built to share filters across positions, while self-attention has no such prior and
+has to learn it from data. With about 12 k training images, ImageNet pretraining alone does not make up for it, and the
+extra data diversity from augmentation does. Two of the three ViT runs overfit after 7-9 epochs.
+
+**Exact D4 augmentation is as good as continuous rotations on the standard test set.** `resnet50_d4` trains only on
+the 8 lossless dihedral views (no interpolation). Its test macro-F1 of 0.852 ± 0.006 does not differ from the
+continuous rot/flip model (0.857; Δ +0.006, −0.003 to +0.015, McNemar p = 0.84), even with TTA-8 on both sides
+(0.863 vs 0.869, p = 0.81). It clearly beats no augmentation (+0.023, +0.012 to +0.034, p = 2 × 10⁻⁸). So most of the
+augmentation benefit comes from the 8 exact views alone; continuous angles add robustness only at intermediate angles
+(next section).
+
+**Caveat.** Without augmentation the models train very differently. ConvNeXt-T overfits quickly (best epochs 4-12),
+and so do two of the three ViT-S runs (best epochs 7 and 9; the third peaks at 29). ResNet-50 instead reaches its best validation score at epochs 25-29 of
+30 (the D4 run too), so it may have gained a little more with a longer schedule. We kept the tuned schedule fixed for a controlled comparison. For
 ResNet-50, the augmentation effect may therefore be slightly overestimated.
 
 ## E1b: accuracy under test-time rotation
@@ -89,8 +105,7 @@ is about 0.5 points *less* accurate at the four exact angles (0°, 90°, 180°, 
 policy draws training angles from U[0°, 360°) and rotates bilinearly. Almost every training image is therefore
 slightly smoothed by interpolation, whereas test images at multiples of 90° are not. The models are thus tuned to
 interpolated images, and the unrotated test set is marginally out of distribution. This also explains why accuracy
-averaged over angles is slightly *higher* than at 0°. The optional `resnet50_d4` run (exact rot90/flip augmentation
-only, no interpolation) tests this explanation: it should remove the dip at 90° multiples.
+averaged over angles is slightly *higher* than at 0°. Two further experiments confirm this explanation (below).
 
 **Without augmentation the models do become orientation-dependent, but only mildly.**
 
@@ -98,10 +113,12 @@ only, no interpolation) tests this explanation: it should remove the dip at 90°
 |---|---:|---:|---:|---:|---:|
 | ResNet-50 | 0.851 | 0.841 | 0.836 | 0.828 (285°) | 0.52 pt |
 | ConvNeXt-T | 0.844 | 0.833 | 0.832 | 0.823 (240°) | 0.66 pt |
+| ViT-S/16 | 0.817 | 0.816 | 0.814 | 0.808 (300°) | 0.37 pt |
 | ResNet-50 + TTA-8 | 0.861 | 0.861 | 0.858 | 0.856 (45°) | 0.16 pt |
 
-Both are best at 0°, the orientation they were trained on. They lose about one point at the exact 90° rotations and
-1.3-1.5 points at the interpolated angles. Their orientation sensitivity is two to three times that of the
+All three are best at 0°, the orientation they were trained on. The CNNs lose about one point at the exact 90°
+rotations and 1.3-1.5 points at the interpolated angles. The ViT is uniformly low at every angle (0.81-0.82): its
+deficit is not about orientation. Their orientation sensitivity is two to three times that of the
 augmented models (0.52-0.66 vs 0.25-0.28 points), but the worst angle is still only about 2.2 points below 0°.
 Galaxy images thus carry little orientation-specific information that the models could overfit to, which is plausible:
 the sky has no preferred "up".
@@ -109,15 +126,28 @@ the sky has no preferred "up".
 **The interpolation effect confirmed.** The angle pattern of these models is the mirror image of the augmented ones.
 Trained only on un-interpolated images, they do *better* at exact 90° multiples than at interpolated angles (ResNet-50
 0.841 vs 0.836). The augmented models, trained mostly on interpolated images, do *worse* there (0.868 vs 0.874).
-Part of what a rotation sweep measures is thus sensitivity to interpolation smoothing, not to orientation. This
-matters for any study that uses continuous-angle rotation sweeps.
+The decisive check is `resnet50_d4`, trained on rotated images that are *never* interpolated:
+
+| ResNet-50 trained with | acc at 0° | exact 90°/180°/270° | 20 interpolated angles | interpolated − exact | orientation sensitivity |
+|---|---:|---:|---:|---:|---:|
+| rot/flip (continuous, interpolated) | 0.869 | 0.868 | 0.874 | +0.57 pt | 0.28 pt |
+| D4 (exact only) | 0.870 | 0.869 | 0.859 | −0.93 pt | 0.45 pt |
+| none | 0.851 | 0.841 | 0.836 | −0.49 pt | 0.52 pt |
+
+The D4 model is as accurate at the four exact angles as at 0° (0.869-0.870, as good as rot/flip), yet loses about one
+point at the interpolated angles (worst: 0.852 at 30°). The sign of the interpolated-minus-exact gap follows the training
+images: positive when training used interpolation, negative when it did not. Part of what a rotation sweep measures is
+thus sensitivity to interpolation smoothing, not to orientation. This matters for any study that uses continuous-angle
+rotation sweeps.
 
 **Regularisation or invariance?** Augmentation's benefit can be split by evaluating at 0°, where no rotation is
 involved. For ResNet-50 the gap is 1.8 points of accuracy at 0° and 3.6 points averaged over all angles; for ConvNeXt-T
 it is 2.9 and 4.6 points. So about half (ResNet-50) to 60 % (ConvNeXt-T) of the benefit appears even on unrotated
 images. That part is regularisation from more diverse training data. The rest is invariance to rotations the model
 would otherwise not have seen. The preliminary single-seed run of the progress report had suggested mostly
-regularisation; the final runs show both matter about equally.
+regularisation; the final runs show both matter about equally for the CNNs. For ViT-S the split is very different:
+the gap is 5.5 points at 0° and 6.1 points over all angles, so about 90 % of its benefit is regularisation. The ViT
+needs augmentation mainly as extra training data, not to become rotation-invariant.
 
 ## Synthesis: what matters most?
 
@@ -126,20 +156,23 @@ Effects on test macro-F1 (unrotated test set, 3 seeds; significance from paired 
 | factor | Δ test macro-F1 | significant? |
 |---|---:|---|
 | (d) pretraining: SmallCNN (scratch) → ResNet-50 (ImageNet) | +0.048 | yes (model-family section) |
-| (a) rotation/flip augmentation (ResNet-50 / ConvNeXt-T) | +0.029 / +0.033 | yes, p < 10⁻⁶ |
+| (a) rotation/flip augmentation, ViT-S/16 | +0.077 | yes, p < 10⁻⁴⁰ |
+| (a) rotation/flip augmentation, CNNs (ResNet-50 / ConvNeXt-T) | +0.029 / +0.033 | yes, p < 10⁻⁶ |
+| (a′) exact D4 instead of continuous rot/flip (ResNet-50) | −0.006 | no (p = 0.84) |
 | (b) TTA-8 on rot/flip models (CNNs) | +0.009 to +0.013 | yes, p < 0.001 |
 | (b) TTA-8 on rot/flip ViT-S/16 | +0.005 | borderline |
 | (d) architecture among pretrained models (ResNet-50 → ConvNeXt-T / ViT-S) | +0.004 | no |
 | (c) rotation-equivariant architecture (escnn) | – | pending (#13) |
 
 **Answer to RQ1.** Orientation matters, but mostly as a *training* issue. Rotation/flip augmentation is worth about
-three points of macro-F1, and TTA-8 adds about one more. Together (+0.040 to +0.042) they are about ten times the
-difference between the three pretrained architectures, and second only to pretraining itself. Once augmentation is used, every
-model family is nearly rotation-invariant (accuracy varies by < 0.3 points over 360°). Choosing between CNN and ViT
-therefore matters far less than how orientation is handled in training and inference.
+three points of macro-F1 for CNNs and almost eight for the ViT, and TTA-8 adds about one more. For the CNNs, the two
+together (+0.040 to +0.042) are about ten times the difference between the three pretrained architectures, and
+second only to pretraining itself. The 8 lossless dihedral views already give the full benefit on unrotated images.
+Once augmentation is used, every model family is nearly rotation-invariant (accuracy varies by < 0.3 points over
+360°), and CNN and ViT perform the same. Without it, the ViT falls far behind. The architecture's inductive bias
+therefore matters exactly when orientation is *not* handled in training.
 
-<!-- TODO (#13): fill row (c) once the escnn runs exist. Optional session C (resnet50_d4) tests the interpolation
-     explanation directly. -->
+<!-- TODO (#13): fill row (c) once the escnn runs exist. -->
 
 ## Reproduction
 
