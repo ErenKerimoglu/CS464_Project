@@ -15,7 +15,7 @@ the GPU quota across accounts (PROJECT_PLAN §7). Maintained by everyone, set up
 | debug | small_cnn (runner dry run, #10, example row) | 0 | Ege | Kaggle / egeural | planned | Kaggle output of `kaggle-runner` v1 → `checkpoints/debug/small_cnn/seed0/` | – |
 | e1_orientation | evaluation only: TTA-8 + 24-angle sweep of the 12 model_family checkpoints, TTA-8 sweep (0–75°) of resnet50 (#17, #23; session A of `docs/E1_RUNBOOK.md`) | 0, 1, 2 | Eren | Kaggle / eren (notebook version 3) | results merged (#58) | no new checkpoints; Eren's private copy of the 12 model_family `best.pt` files: Kaggle dataset `erenkerimoglu/galaxy10-checkpoints-e1` | 3835b17 |
 | e1_orientation | resnet50_none, convnext_tiny_none: tuned configs from #15, 100 % data, `none` policy, + TTA-8 and sweeps (#17; session B) | 0, 1, 2 | Eren | Kaggle / eren | done | Eren's Kaggle notebook (E1 session B, committed version): Output → `checkpoints/e1_orientation/<run>/seed<k>/{best,last}.pt` | 61eb1ee |
-| e1_orientation | *(optional)* vit_small_none, resnet50_d4 (#17; session C) | 0, 1, 2 | Eren | Kaggle / eren | planned | – | – |
+| e1_orientation | vit_small_none, resnet50_d4 + TTA-8 and sweeps (#17; session C, optional) | 0, 1, 2 | Eren | Kaggle / eren | done | Eren's Kaggle notebook (E1 session C, committed version): Output → `checkpoints/e1_orientation/<run>/seed<k>/{best,last}.pt` | 18a296d |
 
 Status values: `planned` · `running` · `done` · `failed (reason)` · `results merged (#PR)`.
 
