@@ -65,22 +65,11 @@ the training commands: an interrupted seed continues from `last.pt`, and a finis
 retrained. Without `--resume`, `train.py` refuses to start when `last.pt` exists. The sweep script skips result files
 that already exist; `evaluate.py` simply recomputes them.
 
-## Session C (optional): ViT-S without augmentation, exact D4 augmentation
+## Session C (optional): exact D4 augmentation, ViT-S without augmentation
 
-Same as B with `("vit_small_none", "resnet50_d4")`. Use the config file names directly, because `resnet50_d4` is not
-a `_none` config:
-
-```python
-RUN_CMDS = [
-    *[f"python scripts/train.py --config configs/experiments/e1_orientation/{c}.yaml --seed {s} --set data.in_memory=true"
-      for c in ("vit_small_none", "resnet50_d4") for s in (0, 1, 2)],
-    'for r in results/runs/e1_orientation/{vit_small_none,resnet50_d4}/seed*; do python scripts/evaluate.py --run-dir "$r" --eval test --tta8 --set data.in_memory=true || exit 1; done',
-    'python scripts/run_rotation_sweep.py --runs "results/runs/e1_orientation/vit_small_none/seed*" "results/runs/e1_orientation/resnet50_d4/seed*" --name sweep_e1_extra --set data.in_memory=true',
-    "python scripts/aggregate_results.py",
-]
-```
-
-`{a,b}` brace expansion needs bash; Kaggle's `/bin/sh` is dash. If the loop finds nothing, write the two folders out.
+Use `notebooks/kaggle_e1_session_c.ipynb` (input: `galaxy10-decals-processed-v1` only). It trains `resnet50_d4` first
+(the test of the interpolation explanation), then `vit_small_none`, 3 seeds each, followed by TTA-8 and the 24-angle
+sweep for both. About 2.5-3 h.
 
 ## After each session
 
