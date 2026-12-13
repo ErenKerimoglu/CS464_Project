@@ -155,7 +155,9 @@ Effects on test macro-F1 (unrotated test set, 3 seeds; significance from paired 
 
 | factor | Δ test macro-F1 | significant? |
 |---|---:|---|
-| (d) pretraining: SmallCNN (scratch) → ResNet-50 (ImageNet) | +0.048 | yes (model-family section) |
+| (d) architecture: SmallCNN → ResNet-50, both from scratch (E2) | +0.036 | yes, p < 10⁻¹³ |
+| (e) ImageNet pretraining, ResNet-50 (scratch → fine-tuned, E2) | +0.012 | yes, p = 0.019 |
+| (e) ImageNet pretraining, ViT-S/16 (scratch → fine-tuned, E2) | about +0.38 | scratch arm unstable (E2 section) |
 | (a) rotation/flip augmentation, ViT-S/16 | +0.077 | yes, p < 10⁻⁴⁰ |
 | (a) rotation/flip augmentation, CNNs (ResNet-50 / ConvNeXt-T) | +0.029 / +0.033 | yes, p < 10⁻⁶ |
 | (a′) exact D4 instead of continuous rot/flip (ResNet-50) | −0.006 | no (p = 0.84) |
@@ -166,8 +168,9 @@ Effects on test macro-F1 (unrotated test set, 3 seeds; significance from paired 
 
 **Answer to RQ1.** Orientation matters, but mostly as a *training* issue. Rotation/flip augmentation is worth about
 three points of macro-F1 for CNNs and almost eight for the ViT, and TTA-8 adds about one more. For the CNNs, the two
-together (+0.040 to +0.042) are about ten times the difference between the three pretrained architectures, and
-second only to pretraining itself. The 8 lossless dihedral views already give the full benefit on unrotated images.
+together (+0.040 to +0.042) are about ten times the difference between the three pretrained architectures, larger
+than the move from SmallCNN to ResNet-50 (+0.036), and more than three times what ImageNet pretraining adds to
+ResNet-50 (+0.012, E2). Only for the ViT does pretraining matter more (E2). The 8 lossless dihedral views already give the full benefit on unrotated images.
 Once augmentation is used, every model family is nearly rotation-invariant (accuracy varies by < 0.3 points over
 360°), and CNN and ViT perform the same. Without it, the ViT falls far behind. The architecture's inductive bias
 therefore matters exactly when orientation is *not* handled in training.
