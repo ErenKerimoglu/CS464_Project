@@ -17,9 +17,19 @@ training examples. The macro-F1 comparison uses paired bootstrap intervals
 over test galaxies with the training seed pairs held fixed.
 
 The plain cross-entropy baseline has test accuracy 0.869, macro-F1 0.857 and
-balanced accuracy 0.860 averaged across three seeds
-([model-family table](../../results/tables/model_family.md)).
+balanced accuracy 0.860 averaged across three seeds. Weighted cross-entropy,
+weighted focal loss and oversampling achieve mean macro-F1 of 0.850, 0.855
+and 0.853, respectively. The paired 95% interval for weighted cross-entropy
+lies below zero (−1.36 to −0.07 percentage points). The intervals for focal
+loss and oversampling include zero. [E4 summary table](../../results/tables/e4_imbalance_summary.csv)
 
-<!-- Add the intervention results and interpret any rare-class recall gains
-     once all nine runs are available and scripts/report_imbalance.py has
-     generated the table and heatmap. -->
+Focal loss raises Disturbed recall from 55.7% to 59.9% and oversampling
+raises it to 58.2%. Both also improve recall for Edge-on without Bulge.
+All three interventions reduce mean Cigar Shaped Smooth recall. The recall
+gains are class-specific, and none of the interventions improves mean test
+macro-F1 or accuracy. [Per-class recall heatmap](../../results/figures/e4/per_class_recall.png)
+
+The evaluation files were regenerated from the original trained checkpoints.
+The recovered test accuracies and macro-F1 scores match all nine original
+training logs at their reported precision. [Training notebook](https://www.kaggle.com/code/eftelyaa/cs464-e4-imbalance) ·
+[Recovery notebook](https://www.kaggle.com/code/eftelyaa/cs464-e4-recovery)
