@@ -1,12 +1,12 @@
 """Regression coverage for E4 export and paired comparisons."""
 import json
 import shutil
+import subprocess
 import sys
 
 import pandas as pd
 
-from galaxy.constants import RUNS_DIR
-from scripts import report_imbalance
+from galaxy.constants import REPO_ROOT, RUNS_DIR
 
 
 def test_report_imbalance_exports_without_overwriting_aggregate(tmp_path, monkeypatch):
@@ -17,10 +17,12 @@ def test_report_imbalance_exports_without_overwriting_aggregate(tmp_path, monkey
     aggregate = tables / "e4_imbalance.csv"
     aggregate.write_text("aggregate\n", encoding="utf-8")
 
-    for run in report_imbalance.METHODS:
+    baseline = "model_family/resnet50"
+    variants = ("resnet50_wce", "resnet50_focal", "resnet50_oversample")
+    for run in (baseline, *(f"e4_imbalance/{name}" for name in variants)):
         experiment, name = run.split("/")
-        for seed in report_imbalance.SEEDS:
-            source = RUNS_DIR / report_imbalance.BASELINE / f"seed{seed}"
+        for seed in (0, 1, 2):
+            source = RUNS_DIR / baseline / f"seed{seed}"
             target = root / run / f"seed{seed}"
             target.mkdir(parents=True)
             for split in ("val", "test"):
@@ -30,10 +32,11 @@ def test_report_imbalance_exports_without_overwriting_aggregate(tmp_path, monkey
                 (target / filename).write_text(json.dumps(record), encoding="utf-8")
             shutil.copyfile(source / "preds_test.npz", target / "preds_test.npz")
 
-    monkeypatch.setattr(sys, "argv", [
-        "report_imbalance", "--root", str(root), "--tables-dir", str(tables), "--figures-dir", str(figures),
-    ])
-    report_imbalance.main()
+    monkeypatch.setenv("MPLBACKEND", "module://matplotlib_inline.backend_inline")
+    subprocess.run([
+        sys.executable, str(REPO_ROOT / "scripts/report_imbalance.py"),
+        "--root", str(root), "--tables-dir", str(tables), "--figures-dir", str(figures),
+    ], check=True)
 
     table = pd.read_csv(tables / "e4_imbalance_summary.csv")
     assert aggregate.read_text(encoding="utf-8") == "aggregate\n"
