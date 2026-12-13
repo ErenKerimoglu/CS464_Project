@@ -6,28 +6,28 @@ Test set: split_v1, n = 2643. Values are mean ± std over seeds. *rot/flip aug.*
 
 ## Test macro-F1
 
-| model | rot/flip aug. | rot/flip aug. + TTA-8 |
-|---|---:|---:|
-| ResNet-50 | 0.857 ± 0.005 | 0.869 ± 0.002 |
-| ConvNeXt-T | 0.861 ± 0.003 | 0.870 ± 0.004 |
-| ViT-S/16 | 0.861 ± 0.007 | 0.866 ± 0.003 |
-| SmallCNN | 0.809 ± 0.044 | 0.822 ± 0.035 |
+| model | no aug. | no aug. + TTA-8 | rot/flip aug. | rot/flip aug. + TTA-8 |
+|---|---:|---:|---:|---:|
+| ResNet-50 | 0.829 ± 0.009 | 0.835 ± 0.005 | 0.857 ± 0.005 | 0.869 ± 0.002 |
+| ConvNeXt-T | 0.828 ± 0.011 | 0.845 ± 0.007 | 0.861 ± 0.003 | 0.870 ± 0.004 |
+| ViT-S/16 | – | – | 0.861 ± 0.007 | 0.866 ± 0.003 |
+| SmallCNN | – | – | 0.809 ± 0.044 | 0.822 ± 0.035 |
 
 ## Test accuracy
 
-| model | rot/flip aug. | rot/flip aug. + TTA-8 |
-|---|---:|---:|
-| ResNet-50 | 0.869 ± 0.004 | 0.880 ± 0.005 |
-| ConvNeXt-T | 0.873 ± 0.003 | 0.882 ± 0.003 |
-| ViT-S/16 | 0.872 ± 0.004 | 0.879 ± 0.002 |
-| SmallCNN | 0.832 ± 0.042 | 0.839 ± 0.036 |
+| model | no aug. | no aug. + TTA-8 | rot/flip aug. | rot/flip aug. + TTA-8 |
+|---|---:|---:|---:|---:|
+| ResNet-50 | 0.851 ± 0.011 | 0.861 ± 0.005 | 0.869 ± 0.004 | 0.880 ± 0.005 |
+| ConvNeXt-T | 0.844 ± 0.012 | 0.863 ± 0.006 | 0.873 ± 0.003 | 0.882 ± 0.003 |
+| ViT-S/16 | – | – | 0.872 ± 0.004 | 0.879 ± 0.002 |
+| SmallCNN | – | – | 0.832 ± 0.042 | 0.839 ± 0.036 |
 
 ## Effects on test macro-F1 (difference of seed means)
 
 | model | augmentation (rot/flip − none) | TTA-8 on no aug. | TTA-8 on rot/flip | D4 − rot/flip |
 |---|---:|---:|---:|---:|
-| ResNet-50 | – | – | +0.011 | – |
-| ConvNeXt-T | – | – | +0.009 | – |
+| ResNet-50 | +0.029 | +0.006 | +0.011 | – |
+| ConvNeXt-T | +0.033 | +0.018 | +0.009 | – |
 | ViT-S/16 | – | – | +0.005 | – |
 | SmallCNN | – | – | +0.013 | – |
 
