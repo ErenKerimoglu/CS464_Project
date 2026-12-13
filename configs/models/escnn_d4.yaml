@@ -1,4 +1,4 @@
 defaults: [base.yaml]
-model: {name: escnn_d4, pretrained: false}
+model: {name: escnn_d4, pretrained: false, width: 32}
 preprocess: {out_size: 129}
 train: {max_epochs: 60, lr: 1.0e-3}
