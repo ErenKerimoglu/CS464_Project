@@ -1,0 +1,3 @@
+experiment,run_name,tta,n_angles,n_seeds,acc_mean_over_angles,acc_worst,worst_angle,orientation_sensitivity,f1_mean_over_angles
+e1_orientation,resnet50_none,d4_8,6,3,0.8585992348761929,0.8564762265102788,45.0,0.0016337467988248302,0.8311743282298715
+e1_orientation,resnet50_none,none,24,3,0.8370801278008996,0.8282255013242527,285.0,0.005169991724787036,0.8074592206517184

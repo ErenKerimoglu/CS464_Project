@@ -1,6 +1,6 @@
 <!-- Draft (#17, #23, owner: Eren). Every number must come from results/tables/{e1_table,e1_rotation}.md and
      `scripts/aggregate_results.py --compare`; regenerate with `python scripts/aggregate_results.py`.
-     TODO markers wait for the runs in docs/E1_RUNBOOK.md (sessions A-C), escnn (#13) and the classical sweeps (#24). -->
+     Sessions A and B are in. TODO markers wait for escnn (#13), the classical sweeps (#24) and optional session C. -->
 
 # E1: Does orientation matter?
 
@@ -18,7 +18,8 @@ and which of three ways of building it in helps most:
 Everything except the factor under study is held fixed. The `none` runs use the tuned model-family hyperparameters
 (#15) and only switch the augmentation policy off, and TTA-8 is evaluated on the same checkpoints.
 
-**E1a** compares the policies on the standard test set (ResNet-50 and ConvNeXt-T, 3 seeds each).
+**E1a** compares the policies on the standard test set (`none`: ResNet-50 and ConvNeXt-T; `rotflip` and TTA-8: all
+four families; 3 seeds each).
 **E1b** rotates every test image by 0°, 15°, …, 345°. The full 256 px image is rotated and then centre-cropped to 180
 px, so no padded corner enters the input. For each angle we record the accuracy, then summarise each model by its
 mean and worst-case accuracy over the angles and by its *orientation sensitivity* (the std over the 24 angles). At
@@ -44,7 +45,24 @@ McNemar still finds more galaxies fixed than broken (157 vs 106). TTA-8 costs no
 time. Its gain (about one point for the CNNs) is two to three times larger than any difference between the three
 pretrained families (at most 0.004, none significant; see the model-family section).
 
-<!-- TODO (session B): the `none` column, the augmentation effect and its --compare line. -->
+**Rotation/flip augmentation is the largest orientation-related effect.** Switching it off, with all other
+hyperparameters unchanged, costs about three points of test macro-F1 on the *unrotated* test set:
+
+| model | no aug. | no aug. + TTA-8 | rot/flip | rot/flip + TTA-8 | Δ augmentation (95 % CI), McNemar p |
+|---|---:|---:|---:|---:|---|
+| ResNet-50 | 0.829 ± 0.009 | 0.835 ± 0.005 | 0.857 ± 0.005 | 0.869 ± 0.002 | +0.029 (+0.017 to +0.040), 4 × 10⁻⁷ |
+| ConvNeXt-T | 0.828 ± 0.011 | 0.845 ± 0.007 | 0.861 ± 0.003 | 0.870 ± 0.004 | +0.033 (+0.023 to +0.044), 9 × 10⁻¹⁵ |
+
+(`aggregate_results.py --compare model_family/<m> e1_orientation/<m>_none`.) TTA-8 also helps the models trained
+without augmentation: +0.018 for ConvNeXt-T (+0.010 to +0.026), and +0.006 for ResNet-50, where the interval touches
+zero (−0.002 to +0.016). TTA-8 cannot replace augmentation, though: ResNet-50 trained without augmentation and
+evaluated with TTA-8 stays 0.022 below the plain rot/flip model (−0.034 to −0.010). The two are complementary:
+the best result of the study (0.869-0.870) combines both.
+
+**Caveat.** Without augmentation the two models train very differently. ConvNeXt-T overfits quickly, and early
+stopping picks epochs 4-12. ResNet-50 instead reaches its best validation score at epochs 25-29 of 30, so it may
+have gained a little more with a longer schedule. We kept the tuned schedule fixed for a controlled comparison. For
+ResNet-50, the augmentation effect may therefore be slightly overestimated.
 
 ## E1b: accuracy under test-time rotation
 
@@ -74,20 +92,54 @@ interpolated images, and the unrotated test set is marginally out of distributio
 averaged over angles is slightly *higher* than at 0°. The optional `resnet50_d4` run (exact rot90/flip augmentation
 only, no interpolation) tests this explanation: it should remove the dip at 90° multiples.
 
-<!-- TODO (session B): add the `none` curves; the question is whether they dip at the interpolated angles. -->
+**Without augmentation the models do become orientation-dependent, but only mildly.**
 
-**Preliminary result for the `none` arm (progress report, ResNet-50, one seed, untuned).** Without augmentation, accuracy averaged over
-the 24 angles fell from 0.876 to 0.836. The orientation sensitivity, however, stayed small in both cases (0.31 vs 0.48
-points). The model without augmentation is almost uniformly worse at *every* angle, not much worse at the rotated
-ones. This suggests that most of the gain from rotation/flip augmentation is regularisation (more distinct training
-images), not learned invariance. The final 3-seed runs must confirm or reject this reading. The comparison that
-separates the two explanations is the drop between 0° and the worst angle, set against the overall gap.
+| model (no aug.) | acc at 0° | exact 90°/180°/270° | 20 interpolated angles | worst angle | orientation sensitivity |
+|---|---:|---:|---:|---:|---:|
+| ResNet-50 | 0.851 | 0.841 | 0.836 | 0.828 (285°) | 0.52 pt |
+| ConvNeXt-T | 0.844 | 0.833 | 0.832 | 0.823 (240°) | 0.66 pt |
+| ResNet-50 + TTA-8 | 0.861 | 0.861 | 0.858 | 0.856 (45°) | 0.16 pt |
+
+Both are best at 0°, the orientation they were trained on. They lose about one point at the exact 90° rotations and
+1.3-1.5 points at the interpolated angles. Their orientation sensitivity is two to three times that of the
+augmented models (0.52-0.66 vs 0.25-0.28 points), but the worst angle is still only about 2.2 points below 0°.
+Galaxy images thus carry little orientation-specific information that the models could overfit to, which is plausible:
+the sky has no preferred "up".
+
+**The interpolation effect confirmed.** The angle pattern of these models is the mirror image of the augmented ones.
+Trained only on un-interpolated images, they do *better* at exact 90° multiples than at interpolated angles (ResNet-50
+0.841 vs 0.836). The augmented models, trained mostly on interpolated images, do *worse* there (0.868 vs 0.874).
+Part of what a rotation sweep measures is thus sensitivity to interpolation smoothing, not to orientation. This
+matters for any study that uses continuous-angle rotation sweeps.
+
+**Regularisation or invariance?** Augmentation's benefit can be split by evaluating at 0°, where no rotation is
+involved. For ResNet-50 the gap is 1.8 points of accuracy at 0° and 3.6 points averaged over all angles; for ConvNeXt-T
+it is 2.9 and 4.6 points. So about half (ResNet-50) to 60 % (ConvNeXt-T) of the benefit appears even on unrotated
+images. That part is regularisation from more diverse training data. The rest is invariance to rotations the model
+would otherwise not have seen. The preliminary single-seed run of the progress report had suggested mostly
+regularisation; the final runs show both matter about equally.
 
 ## Synthesis: what matters most?
 
-<!-- TODO (#23): one table of Δ test macro-F1 for (a) rot/flip augmentation, (b) TTA-8, (c) equivariant
-     architecture, next to (d) the gaps between model families from the main table (SmallCNN → ResNet-50 ≈ +0.05,
-     ResNet-50 → ConvNeXt-T ≈ +0.003). Then answer RQ1 in two sentences. -->
+Effects on test macro-F1 (unrotated test set, 3 seeds; significance from paired bootstrap + McNemar):
+
+| factor | Δ test macro-F1 | significant? |
+|---|---:|---|
+| (d) pretraining: SmallCNN (scratch) → ResNet-50 (ImageNet) | +0.048 | yes (model-family section) |
+| (a) rotation/flip augmentation (ResNet-50 / ConvNeXt-T) | +0.029 / +0.033 | yes, p < 10⁻⁶ |
+| (b) TTA-8 on rot/flip models (CNNs) | +0.009 to +0.013 | yes, p < 0.001 |
+| (b) TTA-8 on rot/flip ViT-S/16 | +0.005 | borderline |
+| (d) architecture among pretrained models (ResNet-50 → ConvNeXt-T / ViT-S) | +0.004 | no |
+| (c) rotation-equivariant architecture (escnn) | – | pending (#13) |
+
+**Answer to RQ1.** Orientation matters, but mostly as a *training* issue. Rotation/flip augmentation is worth about
+three points of macro-F1, and TTA-8 adds about one more. Together (+0.040 to +0.042) they are about ten times the
+difference between the three pretrained architectures, and second only to pretraining itself. Once augmentation is used, every
+model family is nearly rotation-invariant (accuracy varies by < 0.3 points over 360°). Choosing between CNN and ViT
+therefore matters far less than how orientation is handled in training and inference.
+
+<!-- TODO (#13): fill row (c) once the escnn runs exist. Optional session C (resnet50_d4) tests the interpolation
+     explanation directly. -->
 
 ## Reproduction
 
