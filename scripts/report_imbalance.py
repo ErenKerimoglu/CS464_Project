@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from galaxy.analysis.plotting import save_fig, set_style
+from galaxy.analysis.plotting import model_color, save_fig, set_style
 from galaxy.analysis.stats_tests import compare_runs
 from galaxy.constants import CLASS_SHORT, FIGURES_DIR, RUNS_DIR, SPLIT_FILE, SPLIT_VERSION, TABLES_DIR
 from galaxy.evaluation.results import flatten_eval, load_eval
@@ -26,6 +26,7 @@ SEEDS = (0, 1, 2)
 def main() -> None:
     # The report writes files and can run in a Python environment separate from the notebook kernel.
     os.environ["MPLBACKEND"] = "Agg"
+    from matplotlib.colors import LinearSegmentedColormap
     from matplotlib.figure import Figure
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -73,13 +74,15 @@ def main() -> None:
 
     args.tables_dir.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(rows).to_csv(
-        args.tables_dir / "e4_imbalance.csv", index=False, float_format="%.6f", lineterminator="\n",
+        args.tables_dir / "e4_imbalance_summary.csv", index=False, float_format="%.6f", lineterminator="\n",
     )
     set_style()
     fig = Figure(figsize=(10, 3))
     ax = fig.subplots()
     values = np.asarray(recalls)
-    heatmap = ax.imshow(values, vmin=0, vmax=1, cmap="Blues", aspect="auto")
+    palette = LinearSegmentedColormap.from_list("resnet50_recall", ["white", model_color("resnet50")])
+    ax.grid(False)
+    heatmap = ax.imshow(values, vmin=0, vmax=1, cmap=palette, aspect="auto")
     ax.set_xticks(range(len(CLASS_SHORT)), CLASS_SHORT, rotation=35, ha="right")
     ax.set_yticks(range(len(METHODS)), list(METHODS.values()))
     for (method_index, class_index), recall in np.ndenumerate(values):

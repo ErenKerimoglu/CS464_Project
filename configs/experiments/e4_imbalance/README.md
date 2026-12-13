@@ -25,7 +25,7 @@ the E4 table and heatmap from the repository root:
 python scripts/report_imbalance.py
 ```
 
-`results/tables/e4_imbalance.csv` contains test means and sample standard
+`results/tables/e4_imbalance_summary.csv` contains test means and sample standard
 deviations across seeds, recall for the three rarest classes in the frozen
 training split, and paired 95% bootstrap intervals for macro-F1 differences
 against cross-entropy. The intervals resample test galaxies and keep the three

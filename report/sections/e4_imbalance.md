@@ -6,7 +6,9 @@ training-set frequency and normalizes their mean to one. Weighted focal loss
 uses the same class weights and downweights well-classified examples with a
 focusing exponent of two. Oversampling draws individual training examples with
 replacement in inverse proportion to their class frequency, keeping the
-number of draws per epoch equal to the original training-set size.
+number of draws per epoch equal to the original training-set size. The focal
+arm uses no label smoothing. The cross-entropy arms use the tuned smoothing
+value of 0.1, so the focal comparison also captures this recipe difference.
 
 All variants use the frozen split and the rotation/flip policy. Checkpoints
 are selected by validation macro-F1. The test comparison uses mean accuracy,

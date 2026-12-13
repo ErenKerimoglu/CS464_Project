@@ -1,0 +1,6 @@
+# E1a (#17): the tuned model_family config (#15) trained WITHOUT augmentation. Everything else is held fixed, so
+# model_family/vit_small (rotflip, #19) vs e1_orientation/vit_small_none isolates the effect of rotation/flip augmentation.
+defaults: [../model_family/vit_small.yaml]
+experiment: e1_orientation
+run_name: vit_small_none
+preprocess: {policy: none}

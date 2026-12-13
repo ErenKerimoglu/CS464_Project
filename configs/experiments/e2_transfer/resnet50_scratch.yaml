@@ -1,0 +1,8 @@
+# E2 (#21) from scratch: random initialisation, scratch recipe (LR 1e-3, 60 epochs, warm-up 1 epoch(s)).
+# Same split, rotflip augmentation and preprocessing as the full fine-tuning runs (experiments/model_family).
+defaults:
+- models/resnet50.yaml
+experiment: e2_transfer
+run_name: resnet50_scratch
+model: {pretrained: false}
+train: {max_epochs: 60, lr: 1.0e-3, warmup_epochs: 1}

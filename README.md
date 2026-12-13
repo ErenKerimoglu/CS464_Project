@@ -40,9 +40,12 @@ pip install -e ".[all,dev]"        # full: deep + classical + tuning + escnn (GP
 pytest && ruff check .
 ```
 
-For the equivariant models, `escnn==1.0.11` is pinned. On Windows, install Microsoft C++ Build Tools if the
-`lie-learn` transitive dependency needs to compile (CPU test coverage is otherwise available through
-`pytest.importorskip("escnn")`). Kaggle and Colab Linux environments are the intended GPU runtime.
+For the equivariant models, use Linux x86-64 with Python 3.10–3.12 and install
+`pip install -e ".[deep,equivariant,dev]"`. The pinned `lie-learn==0.0.2` publishes Linux wheels for these
+Python versions. Install GCC and GFortran if pip builds `py3nj` from source.
+For a synthetic GPU comparison with SmallCNN, run
+`python scripts/benchmark_equivariance.py`. It reports parameter counts and median forward/backward time
+at batch size 32. Add `--counts-only` for a CPU parameter count.
 
 ## How to train
 ```bash

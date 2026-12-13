@@ -1,0 +1,6 @@
+# E1a (#17): the tuned model_family config (#15) trained WITHOUT augmentation. Everything else is held fixed, so
+# model_family/convnext_tiny (rotflip, #19) vs e1_orientation/convnext_tiny_none isolates the effect of rotation/flip augmentation.
+defaults: [../model_family/convnext_tiny.yaml]
+experiment: e1_orientation
+run_name: convnext_tiny_none
+preprocess: {policy: none}

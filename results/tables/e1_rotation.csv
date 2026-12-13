@@ -1,0 +1,11 @@
+label,experiment,run_name,tta,n_angles,n_seeds,acc_mean_over_angles,acc_worst,worst_angle,orientation_sensitivity,f1_mean_over_angles,acc_at_0,drop_0_to_worst
+ResNet-50 (rot/flip aug.) + TTA-8,model_family,resnet50,d4_8,24,3,0.88437,0.879556,0,0.0025984,0.872262,0.879556,0
+ConvNeXt-T (rot/flip aug.),model_family,convnext_tiny,none,24,3,0.878095,0.871863,180,0.00250972,0.864704,0.872619,0.000756716
+ViT-S/16 (rot/flip aug.),model_family,vit_small,none,24,3,0.875336,0.869467,180,0.00267291,0.861697,0.872367,0.00290074
+ResNet-50 (rot/flip aug.),model_family,resnet50,none,24,3,0.873161,0.866314,90,0.00278594,0.860612,0.869088,0.00277462
+ResNet-50 (D4 aug.),e1_orientation,resnet50_d4,none,24,3,0.861027,0.85244,30,0.00452303,0.840683,0.869971,0.0175306
+ResNet-50 (no aug.) + TTA-8,e1_orientation,resnet50_none,d4_8,24,3,0.858599,0.856476,45,0.00163375,0.831174,0.861143,0.00466641
+ResNet-50 (no aug.),e1_orientation,resnet50_none,none,24,3,0.83708,0.828226,285,0.00516999,0.807459,0.850801,0.0225754
+SmallCNN (rot/flip aug.),model_family,small_cnn,none,24,3,0.836218,0.829108,270,0.00291733,0.815545,0.832009,0.00290074
+ConvNeXt-T (no aug.),e1_orientation,convnext_tiny_none,none,24,3,0.832445,0.823055,240,0.00664075,0.809841,0.844369,0.0213142
+ViT-S/16 (no aug.),e1_orientation,vit_small_none,none,24,3,0.814268,0.808173,300,0.00373078,0.785445,0.816749,0.00857611
