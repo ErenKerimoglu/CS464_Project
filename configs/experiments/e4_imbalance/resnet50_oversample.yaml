@@ -1,0 +1,4 @@
+defaults: [../model_family/resnet50.yaml]
+experiment: e4_imbalance
+run_name: resnet50_oversample
+sampler: {name: oversample}

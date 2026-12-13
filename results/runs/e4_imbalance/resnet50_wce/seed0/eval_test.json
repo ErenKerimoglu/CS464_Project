@@ -1,0 +1,242 @@
+{
+  "experiment": "e4_imbalance",
+  "run_name": "resnet50_wce",
+  "seed": 0,
+  "model": "resnet50",
+  "eval_name": "test",
+  "split": "test",
+  "split_version": "v1",
+  "git_commit": "unknown",
+  "timestamp": "2026-12-13T12:28:29",
+  "config": {
+    "experiment": "e4_imbalance",
+    "run_name": "resnet50_wce",
+    "data": {
+      "split_version": "v1",
+      "fraction": 1.0,
+      "batch_size": 64,
+      "eval_batch_multiplier": 2,
+      "num_workers": 4,
+      "in_memory": true,
+      "pin_memory": true
+    },
+    "preprocess": {
+      "policy": "rotflip",
+      "crop": 180,
+      "out_size": 224
+    },
+    "model": {
+      "name": "resnet50",
+      "pretrained": true,
+      "drop_path": 0.0,
+      "freeze_backbone": false
+    },
+    "train": {
+      "max_epochs": 30,
+      "lr": 0.0001,
+      "head_lr": null,
+      "weight_decay": 0.05,
+      "warmup_epochs": 1,
+      "grad_clip": 1.0,
+      "amp": true,
+      "early_stopping_patience": 8,
+      "monitor": "val_macro_f1"
+    },
+    "loss": {
+      "name": "weighted_ce",
+      "label_smoothing": 0.1,
+      "focal_gamma": 2.0,
+      "class_weight_beta": 1.0,
+      "beta": 1.0
+    },
+    "sampler": {
+      "name": "shuffle"
+    },
+    "eval": {
+      "splits": [
+        "val",
+        "test"
+      ]
+    },
+    "_meta": {
+      "source_commit": "7c4eea0e49cced58b1965b190cd737522115ac1a",
+      "config_path": "configs/experiments/e4_imbalance/resnet50_wce.yaml"
+    },
+    "seed": 0
+  },
+  "metrics": {
+    "accuracy": 0.8668180098373061,
+    "macro_f1": 0.8523770926944454,
+    "balanced_accuracy": 0.8562498704948645,
+    "per_class_recall": [
+      0.5379746835443038,
+      0.927536231884058,
+      0.9291139240506329,
+      0.9372937293729373,
+      0.88,
+      0.9052287581699346,
+      0.7765567765567766,
+      0.7634961439588689,
+      0.9624413145539906,
+      0.9428571428571428
+    ],
+    "per_class_precision": [
+      0.6296296296296297,
+      0.9142857142857143,
+      0.9434447300771208,
+      0.9250814332247557,
+      0.8148148148148148,
+      0.8683385579937304,
+      0.7491166077738516,
+      0.7941176470588235,
+      0.8874458874458875,
+      0.974169741697417
+    ],
+    "per_class_f1": [
+      0.5802047781569966,
+      0.920863309352518,
+      0.9362244897959184,
+      0.9311475409836065,
+      0.8461538461538461,
+      0.8864,
+      0.762589928057554,
+      0.7785058977719528,
+      0.9234234234234235,
+      0.9582577132486388
+    ],
+    "confusion_matrix": [
+      [
+        85,
+        2,
+        7,
+        13,
+        2,
+        12,
+        10,
+        23,
+        3,
+        1
+      ],
+      [
+        4,
+        256,
+        5,
+        5,
+        1,
+        2,
+        0,
+        1,
+        2,
+        0
+      ],
+      [
+        4,
+        2,
+        367,
+        0,
+        0,
+        3,
+        15,
+        3,
+        0,
+        1
+      ],
+      [
+        9,
+        2,
+        0,
+        284,
+        2,
+        0,
+        3,
+        3,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        0,
+        1,
+        44,
+        0,
+        1,
+        0,
+        2,
+        0
+      ],
+      [
+        5,
+        6,
+        1,
+        0,
+        0,
+        277,
+        8,
+        5,
+        3,
+        1
+      ],
+      [
+        1,
+        0,
+        8,
+        3,
+        0,
+        4,
+        212,
+        39,
+        5,
+        1
+      ],
+      [
+        25,
+        8,
+        1,
+        1,
+        2,
+        15,
+        32,
+        297,
+        7,
+        1
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        1,
+        1,
+        0,
+        2,
+        205,
+        2
+      ],
+      [
+        0,
+        2,
+        0,
+        0,
+        2,
+        5,
+        2,
+        1,
+        4,
+        264
+      ]
+    ],
+    "n_samples": 2643
+  },
+  "extra": {
+    "rotation_deg": null,
+    "corruption": null,
+    "severity": null,
+    "tta": null,
+    "n_params": 23528522,
+    "train_time_s": null,
+    "peak_mem_gb": null,
+    "best_epoch": null,
+    "epochs_trained": null
+  }
+}
