@@ -1,0 +1,7 @@
+model,mode,label,run,n_seeds,test_accuracy_mean,test_accuracy_std,test_macro_f1_mean,test_macro_f1_std,train_min,n_params
+resnet50,scratch,from scratch,e2_transfer/resnet50_scratch,3,0.860512,0.00408089,0.845365,0.00286271,47.2128,2.35285e+07
+resnet50,linear,linear probe,e2_transfer/resnet50_linear,3,0.573717,0.00132875,0.509054,0.00389457,6.89944,2.35285e+07
+resnet50,full,full fine-tuning,model_family/resnet50,3,0.869088,0.00421322,0.857245,0.00477708,22.7306,2.35285e+07
+vit_small,scratch,from scratch,e2_transfer/vit_small_scratch,3,0.545718,0.128731,0.477536,0.15481,18.3261,2.16695e+07
+vit_small,linear,linear probe,e2_transfer/vit_small_linear,3,0.595788,0.00326208,0.54531,0.0112653,5.10833,2.16695e+07
+vit_small,full,full fine-tuning,model_family/vit_small,3,0.872367,0.00367481,0.860933,0.00654904,19.3617,2.16695e+07
