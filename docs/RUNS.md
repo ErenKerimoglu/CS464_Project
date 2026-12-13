@@ -14,9 +14,9 @@ the GPU quota across accounts (PROJECT_PLAN §7). Maintained by everyone, set up
 | model_family | small_cnn, resnet50, convnext_tiny, vit_small: tuned configs from #15, 100 % data, `rotflip` (#19) | 0, 1, 2 | Berkay | Kaggle / berkay | done (12/12) | Kaggle dataset `berkay63/galaxy10-checkpoints` (private, link sharing: https://kaggle.com/datasets/3a0247626bb97769dbd76303b722a60defad501c57c40db58b8ea02266885458 , open it while logged in to Kaggle, then add it as a notebook input): `model_family/<model>/seed<k>/best.pt` only (12 files, no `last.pt`). Attach it as input and set `GALAXY_CKPT_DIR=/kaggle/input/galaxy10-checkpoints` | cec6a24 |
 | e2_transfer | resnet50_linear, vit_small_linear (20 ep), resnet50_scratch, vit_small_scratch (60 ep); full fine-tuning arm = `model_family` (#21) | 0, 1, 2 | Berkay | Kaggle / berkay | done (12/12) | Kaggle notebook Output `checkpoints/e2_transfer/<run_name>/seed<k>/` (not needed by other experiments) | be43348 |
 | debug | small_cnn (runner dry run, #10, example row) | 0 | Ege | Kaggle / egeural | planned | Kaggle output of `kaggle-runner` v1 → `checkpoints/debug/small_cnn/seed0/` | – |
-| e1_orientation | evaluation only: TTA-8 + 24-angle sweep of the 12 model_family checkpoints, TTA-8 sweep (0–75°) of resnet50 (#17, #23; session A of `docs/E1_RUNBOOK.md`) | 0, 1, 2 | Eren | Kaggle / eren (notebook version 3) | results merged (#58) | no new checkpoints; Eren's private copy of the 12 model_family `best.pt` files: Kaggle dataset `erenkerimoglu/galaxy10-checkpoints-e1` | 3835b17 |
-| e1_orientation | resnet50_none, convnext_tiny_none: tuned configs from #15, 100 % data, `none` policy, + TTA-8 and sweeps (#17; session B) | 0, 1, 2 | Eren | Kaggle / eren | done | Eren's Kaggle notebook (E1 session B, committed version): Output → `checkpoints/e1_orientation/<run>/seed<k>/{best,last}.pt` | 61eb1ee |
-| e1_orientation | vit_small_none, resnet50_d4 + TTA-8 and sweeps (#17; session C, optional) | 0, 1, 2 | Eren | Kaggle / eren | done | Eren's Kaggle notebook (E1 session C, committed version): Output → `checkpoints/e1_orientation/<run>/seed<k>/{best,last}.pt` | 18a296d |
+| e1_orientation | evaluation only: TTA-8 + 24-angle sweep of the 12 model_family checkpoints, TTA-8 sweep (0–75°) of resnet50 (#17, #23; session A of `docs/E1_RUNBOOK.md`) | 0, 1, 2 | Eren | Kaggle / eren (notebook version 3) | results merged (#58) | no new checkpoints. Copy of the 12 model_family `best.pt` files, shared with the team: Kaggle dataset `erenkerimoglu/galaxy10-checkpoints-e1` (see *Shared checkpoints* below) | 3835b17 |
+| e1_orientation | resnet50_none, convnext_tiny_none: tuned configs from #15, 100 % data, `none` policy, + TTA-8 and sweeps (#17; session B) | 0, 1, 2 | Eren | Kaggle / eren | results merged (#59) | `best.pt`: Kaggle dataset `erenkerimoglu/galaxy10-checkpoints-e1-runs`, shared with the team (see *Shared checkpoints* below). `last.pt`: Eren's notebook E1 session B, Output | 61eb1ee |
+| e1_orientation | vit_small_none, resnet50_d4 + TTA-8 and sweeps (#17; session C, optional) | 0, 1, 2 | Eren | Kaggle / eren | results merged (#62) | `best.pt`: Kaggle dataset `erenkerimoglu/galaxy10-checkpoints-e1-runs`, shared with the team (see *Shared checkpoints* below). `last.pt`: Eren's notebook E1 session C, Output | 18a296d |
 
 Status values: `planned` · `running` · `done` · `failed (reason)` · `results merged (#PR)`.
 
@@ -25,6 +25,39 @@ Status values: `planned` · `running` · `done` · `failed (reason)` · `results
   `checkpoints/` folder of its Output). Colab: `Drive/<DRIVE_DIR>/checkpoints/...` and whose Drive it is. Shared runs
   (#13, #19): the team checkpoint dataset.
 * **commit:** the short hash the runner prints (`running commit ...`). It is also stored in every `eval_*.json`.
+
+## Shared checkpoints (evaluation-only experiments: E5 #22, E6 #25, ...)
+
+Two private Kaggle datasets hold `best.pt` files. Both are shared **by username** with every team member (viewer), so
+they appear under *Add Input → Datasets → Shared with you*. Link sharing does not work for this: a dataset shared
+only by link cannot be attached as a notebook input.
+
+| dataset | contents (`<experiment>/<run>/seed<k>/best.pt`, seeds 0/1/2) |
+|---|---|
+| `erenkerimoglu/galaxy10-checkpoints-e1` | `model_family/{small_cnn,resnet50,convnext_tiny,vit_small}`: 12 files, same as `berkay63/galaxy10-checkpoints` |
+| `erenkerimoglu/galaxy10-checkpoints-e1-runs` | `e1_orientation/{resnet50_none,convnext_tiny_none,vit_small_none,resnet50_d4}`: 12 files |
+
+The scripts read checkpoints from one root, `$GALAXY_CKPT_DIR/<experiment>/<run>/seed<k>/best.pt`. Attach the datasets
+you need, then run this cell in the runner notebook **after** the setup cell and before the evaluation commands.
+It links every attached `best.pt` into one folder and points `GALAXY_CKPT_DIR` there. The folder is in `/tmp`, so the
+checkpoints are not copied into the notebook's Output.
+
+```python
+import glob, os
+from pathlib import Path
+
+CKPT = Path("/tmp/galaxy_ckpt")
+for p in glob.glob("/kaggle/input/**/seed*/best.pt", recursive=True):
+    dst = CKPT.joinpath(*Path(p).parts[-4:])           # <experiment>/<run>/seed<k>/best.pt
+    if not dst.exists():                              # the same run in two datasets: keep the first
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        os.symlink(p, dst)
+os.environ["GALAXY_CKPT_DIR"] = str(CKPT)             # inherited by every command started after this cell
+for run in sorted({q.parent.parent for q in CKPT.glob("*/*/seed*/best.pt")}):
+    print(f"{run.relative_to(CKPT)}: {len(list(run.glob('seed*/best.pt')))} seeds")
+```
+
+Then evaluate as usual, e.g. `python scripts/evaluate.py --run-dir results/runs/e1_orientation/resnet50_none/seed0 --eval test`.
 
 ## Input pipeline throughput (#9, Kaggle Tesla T4, 4 CPUs, batch 64)
 | setting | loader only | loader + GPU preprocess | preprocess only |
