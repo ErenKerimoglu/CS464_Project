@@ -1,0 +1,21 @@
+rank,orig_index,true_class,predicted_class,confidence
+1,12738,Unbarred Loose Spiral,Disturbed,0.993652
+2,12585,Unbarred Loose Spiral,Disturbed,0.985352
+3,13937,Unbarred Loose Spiral,Disturbed,0.961426
+4,12620,Unbarred Loose Spiral,Unbarred Tight Spiral,0.953125
+5,12789,Unbarred Loose Spiral,Unbarred Tight Spiral,0.949219
+6,14221,Unbarred Loose Spiral,Merging,0.944336
+7,10801,Unbarred Tight Spiral,Unbarred Loose Spiral,0.941895
+8,10426,Unbarred Tight Spiral,Barred Spiral,0.935547
+9,4785,Round Smooth,Barred Spiral,0.930664
+10,5087,Round Smooth,Merging,0.930176
+11,10310,Unbarred Tight Spiral,Unbarred Loose Spiral,0.928223
+12,1529,Merging,Round Smooth,0.926758
+13,11025,Unbarred Tight Spiral,Round Smooth,0.921875
+14,557,Disturbed,In-between Round Smooth,0.920898
+15,71,Disturbed,Unbarred Loose Spiral,0.919434
+16,11810,Unbarred Tight Spiral,Unbarred Loose Spiral,0.918945
+17,11650,Unbarred Tight Spiral,Unbarred Loose Spiral,0.916504
+18,2925,Merging,Disturbed,0.915039
+19,15953,Edge-on with Bulge,Barred Spiral,0.915039
+20,8096,Barred Spiral,Unbarred Tight Spiral,0.914551
