@@ -1,0 +1,25 @@
+{
+  "study": "escnn_d4",
+  "model": "escnn_d4",
+  "metric": "val_macro_f1",
+  "seed": 0,
+  "epochs": 15,
+  "train_fraction": 0.5,
+  "n_trials": 12,
+  "n_complete": 4,
+  "n_pruned": 8,
+  "best_value": 0.8659185855151874,
+  "best_params": {
+    "train.lr": 0.001,
+    "train.weight_decay": 0.05,
+    "model.width": 32
+  },
+  "best_trial": 0,
+  "default_value": 0.8659185855151874,
+  "default_params": {
+    "train.lr": 0.001,
+    "train.weight_decay": 0.05,
+    "model.width": 32
+  },
+  "best_beats_or_equals_default": true
+}

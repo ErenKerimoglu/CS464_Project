@@ -15,3 +15,5 @@ vit_small,rotflip,False,model_family,vit_small,3,0.872367,0.00367481,0.860933,0.
 vit_small,rotflip,True,model_family,vit_small,3,0.878799,0.0018664,0.865551,0.00267351
 small_cnn,rotflip,False,model_family,small_cnn,3,0.832009,0.0423913,0.809368,0.0443872
 small_cnn,rotflip,True,model_family,small_cnn,3,0.838946,0.0364882,0.82224,0.0347143
+escnn_d4,none,False,e1_orientation,escnn_d4_none,3,0.85799,0.00949922,0.839484,0.00784451
+escnn_d4,rotflip,False,model_family,escnn_d4,3,0.869845,0.00608909,0.851876,0.011076

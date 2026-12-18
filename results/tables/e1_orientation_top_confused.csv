@@ -7,6 +7,14 @@ convnext_tiny_none,3,Disturbed,Round Smooth,0.0738397
 convnext_tiny_none,3,Cigar Shaped Smooth,In-between Round Smooth,0.0733333
 convnext_tiny_none,3,Unbarred Loose Spiral,Disturbed,0.0702656
 convnext_tiny_none,3,Disturbed,Barred Spiral,0.0548523
+escnn_d4_none,3,Disturbed,Unbarred Loose Spiral,0.191983
+escnn_d4_none,3,Unbarred Tight Spiral,Unbarred Loose Spiral,0.115995
+escnn_d4_none,3,Disturbed,In-between Round Smooth,0.107595
+escnn_d4_none,3,Unbarred Loose Spiral,Unbarred Tight Spiral,0.106255
+escnn_d4_none,3,Disturbed,Barred Spiral,0.0780591
+escnn_d4_none,3,Disturbed,Round Smooth,0.0632911
+escnn_d4_none,3,Cigar Shaped Smooth,In-between Round Smooth,0.06
+escnn_d4_none,3,Disturbed,Unbarred Tight Spiral,0.0590717
 resnet50_d4,3,Disturbed,Unbarred Loose Spiral,0.185654
 resnet50_d4,3,Unbarred Tight Spiral,Unbarred Loose Spiral,0.148962
 resnet50_d4,3,Disturbed,In-between Round Smooth,0.0907173

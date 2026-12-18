@@ -1,0 +1,11 @@
+# Tuned by scripts/tune.py (study 'escnn_d4', #15). Best val macro-F1 0.8659 vs default 0.8659
+# on the short tuning schedule (15 epochs, train fraction 0.5). Full-length runs use the base config's epochs.
+defaults:
+- models/escnn_d4.yaml
+experiment: model_family
+run_name: escnn_d4
+train:
+  lr: 0.001
+  weight_decay: 0.05
+model:
+  width: 32
