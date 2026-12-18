@@ -1,6 +1,7 @@
 <!-- Draft (#17, #23, owner: Eren). Every number must come from results/tables/{e1_table,e1_rotation}.md and
      `scripts/aggregate_results.py --compare`; regenerate with `python scripts/aggregate_results.py`.
-     Sessions A, B and C are in. TODO markers wait for escnn (#13) and the classical sweeps (#24). -->
+     Sessions A, B and C and the escnn runs (#65) are in. TODO markers wait for the escnn TTA-8/rotation sweeps (#13)
+     and the classical sweeps (#24). -->
 
 # E1: Does orientation matter?
 
@@ -149,6 +150,20 @@ regularisation; the final runs show both matter about equally for the CNNs. For 
 the gap is 5.5 points at 0° and 6.1 points over all angles, so about 90 % of its benefit is regularisation. The ViT
 needs augmentation mainly as extra training data, not to become rotation-invariant.
 
+## Equivariant architecture (#13)
+
+The D4-equivariant steerable CNN (1.4 M parameters, trained from scratch; see the
+escnn section) is invariant to the eight dihedral views by construction. With rot/flip augmentation it reaches test
+macro-F1 0.852 ± 0.011. That is +0.042 over SmallCNN, a non-equivariant CNN of similar size that is also trained from
+scratch (95 % CI +0.033 to +0.053, McNemar p < 10⁻²³). It is also level with ResNet-50, which has about 17 times more
+parameters: +0.006 against ResNet-50 from scratch (CI −0.003 to +0.016) and −0.005 against pretrained ResNet-50
+(CI −0.015 to +0.004, p = 0.85). The built-in symmetry also makes the model less dependent on augmentation. Without
+augmentation it still reaches 0.839 ± 0.008, and augmentation adds +0.012 (CI +0.004 to +0.021, p < 0.001), less than
+half the gain for ResNet-50 (+0.029) and ConvNeXt-T (+0.033). Some gain is expected, because D4 covers only 90°
+rotations and flips, so intermediate angles must still be learned from the data. Without augmentation the equivariant
+model is ahead of ResNet-50 by +0.011, which is borderline (CI −0.000 to +0.023, p = 0.058). Its TTA-8 evaluation and
+rotation sweep are still pending (#13), so it does not yet appear in the E1b table and figure.
+
 ## Synthesis: what matters most?
 
 Effects on test macro-F1 (unrotated test set, 3 seeds; significance from paired bootstrap + McNemar):
@@ -164,7 +179,9 @@ Effects on test macro-F1 (unrotated test set, 3 seeds; significance from paired 
 | (b) TTA-8 on rot/flip models (CNNs) | +0.009 to +0.013 | yes, p < 0.001 |
 | (b) TTA-8 on rot/flip ViT-S/16 | +0.005 | borderline |
 | (d) architecture among pretrained models (ResNet-50 → ConvNeXt-T / ViT-S) | +0.004 | no |
-| (c) rotation-equivariant architecture (escnn) | – | pending (#13) |
+| (c) equivariant architecture: SmallCNN → escnn D4 (similar size, both from scratch) | +0.042 | yes, p < 10⁻²³ |
+| (c) escnn D4 (1.4 M, scratch) vs pretrained ResNet-50 (23.5 M) | −0.005 | no (p = 0.85) |
+| (a) rotation/flip augmentation, escnn D4 | +0.012 | yes, p < 0.001 |
 
 **Answer to RQ1.** Orientation matters, but mostly as a *training* issue. Rotation/flip augmentation is worth about
 three points of macro-F1 for CNNs and almost eight for the ViT, and TTA-8 adds about one more. For the CNNs, the two
@@ -173,9 +190,11 @@ than the move from SmallCNN to ResNet-50 (+0.036), and more than three times wha
 ResNet-50 (+0.012, E2). Only for the ViT does pretraining matter more (E2). The 8 lossless dihedral views already give the full benefit on unrotated images.
 Once augmentation is used, every model family is nearly rotation-invariant (accuracy varies by < 0.3 points over
 360°), and CNN and ViT perform the same. Without it, the ViT falls far behind. The architecture's inductive bias
-therefore matters exactly when orientation is *not* handled in training.
+therefore matters exactly when orientation is *not* handled in training. Building the symmetry into the architecture
+is the most parameter-efficient route: a D4-equivariant CNN with 1.4 M parameters and no pretraining matches
+pretrained ResNet-50, and it gains less than half as much from augmentation as the standard CNNs.
 
-<!-- TODO (#13): fill row (c) once the escnn runs exist. -->
+<!-- TODO (#13): add escnn to the E1b paragraph (rotation sensitivity, 90° dip) once its TTA-8 and rotation sweeps are in. -->
 
 ## Reproduction
 
