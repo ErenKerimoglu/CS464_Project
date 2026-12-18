@@ -1,0 +1,27 @@
+{
+  "best_epoch": 15,
+  "monitor": "val_macro_f1",
+  "best_value": 0.8668340552640922,
+  "epochs_trained": 24,
+  "max_epochs": 60,
+  "stopped_early": true,
+  "finished": true,
+  "train_time_s": 2606.1,
+  "peak_mem_gb": 3.584,
+  "n_params": 1388491,
+  "n_trainable_params": 1371850,
+  "train_size": 12332,
+  "train_class_counts": [
+    735,
+    1287,
+    1845,
+    1415,
+    233,
+    1426,
+    1274,
+    1818,
+    994,
+    1305
+  ],
+  "device": "cuda"
+}

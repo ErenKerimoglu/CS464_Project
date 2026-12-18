@@ -1,0 +1,4 @@
+defaults: [../model_family/escnn_d4.yaml]
+experiment: e1_orientation
+run_name: escnn_d4_none
+preprocess: {policy: none}
