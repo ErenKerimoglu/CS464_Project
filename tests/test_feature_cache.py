@@ -8,6 +8,28 @@ import numpy as np
 from galaxy.features import cache
 
 
+def test_extract_all_loads_images_in_bounded_chunks(tmp_path, monkeypatch):
+    monkeypatch.setattr(cache, "FEATURES_DIR", tmp_path)
+    loaded = []
+
+    def load_chunk(indices):
+        loaded.append(len(indices))
+        return np.zeros((len(indices), 2, 2), dtype=np.uint8)
+
+    monkeypatch.setattr(cache, "load_raw_images", load_chunk)
+    monkeypatch.setattr(cache.pd.DataFrame, "to_parquet", lambda *_args, **_kwargs: None)
+
+    result = cache.extract_all(
+        "chunk_probe",
+        lambda image: {"value": float(image.sum())},
+        indices=np.arange(129),
+        n_jobs=1,
+    )
+
+    assert loaded == [128, 1]
+    assert result["orig_index"].tolist() == list(range(129))
+
+
 def test_extract_all_timeout_uses_failure_row(tmp_path, monkeypatch):
     monkeypatch.setattr(cache, "FEATURES_DIR", tmp_path)
     written = []

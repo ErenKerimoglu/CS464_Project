@@ -10,7 +10,7 @@ requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.24,<2.0",
     "pandas>=2.0",
-    "pyarrow>=14",
+    "pyarrow>=14,<20",
     "pyyaml>=6.0",
     "scipy>=1.10",
     "scikit-learn>=1.3,<1.6",
@@ -30,8 +30,8 @@ classical = [
     "scikit-image>=0.22",
     "xgboost>=2.0",
     "astropy>=5.3",
-    "photutils>=1.10",
-    "statmorph>=0.5",
+    "photutils>=1.10,<2.0",
+    "statmorph>=0.6.1,<0.7",
     "joblib>=1.3",
 ]
 tuning = ["optuna>=3.5"]
