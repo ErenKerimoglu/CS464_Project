@@ -26,6 +26,10 @@ The ablation run reuses `configs/experiments/baselines_classical/xgboost_best.ya
 0, 1, and 2. HOG, color, and morphology caches must all exist before running it.
 Training also requires the shared metrics/result writer from issue #5 and the `classical` and `tuning` extras.
 
+Issue #24's focused classical rotation and learning-curve tables and figures are generated with
+`python scripts/aggregate_classical_experiments.py`; they are written to `tables/classical_*.csv` and
+`figures/classical/`.
+
 `eval_name` values: `val`, `test`, `test_tta8`, `test_rot<DDD>` (e.g. `test_rot045`), `test_<corruption>_s<S>`
 (e.g. `test_blur_s2`), `sdss`.
 
