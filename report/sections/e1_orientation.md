@@ -83,8 +83,15 @@ ResNet-50, the augmentation effect may therefore be slightly overestimated.
 
 ## E1b: accuracy under test-time rotation
 
+*Figure (`results/figures/e1/accuracy_vs_angle.pdf`): change in test accuracy under test-time rotation, one panel per
+model family. The y-axis is the difference in points from the family's rot/flip model at 0°, so the gap to the
+no-augmentation curve is the augmentation effect, and the shape of each curve is its orientation sensitivity. Classical
+models, which have one variant each, are shown relative to their own 0°. Bands are ±1 std over seeds of each seed's
+change from its own 0°. Sweeps tested at only 4 angles are drawn as markers. Dotted lines mark 90° multiples, where
+the rotation needs no interpolation.*
+
 **Models trained with rotation augmentation are almost perfectly rotation-invariant**
-(Figure: `results/figures/e1/accuracy_vs_angle.pdf`; table: `results/tables/e1_rotation.md`):
+(table: `results/tables/e1_rotation.md`):
 
 | model (rot/flip) | acc at 0° | mean over 24 angles | worst angle | orientation sensitivity |
 |---|---:|---:|---:|---:|
