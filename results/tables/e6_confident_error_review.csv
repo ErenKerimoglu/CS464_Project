@@ -1,0 +1,21 @@
+rank,orig_index,visual_category,observation
+1,12738,ambiguous,Diffuse outer structure around a bright core makes the arm pattern unclear.
+2,12585,nearby source,Bright compact sources lie close to an asymmetric extended galaxy.
+3,13937,ambiguous,Blue knots and irregular outer light can resemble disrupted arms.
+4,12620,ambiguous,An inclined disk makes arm pitch hard to distinguish.
+5,12789,ambiguous,The bright central component dominates the faint outer arms.
+6,14221,ambiguous,A one-sided extension may resemble a companion or asymmetric arm.
+7,10801,nearby source,Bright compact sources sit close to opposite sides of the disk.
+8,10426,possible label disagreement,An elongated inner structure is visible inside the spiral pattern.
+9,4785,ambiguous,A bright elongated center lies within a mostly smooth envelope.
+10,5087,nearby source,Two compact bright sources sit close to the central target.
+11,10310,ambiguous,An almost edge-on disk obscures spiral-arm pitch.
+12,1529,possible artifact,Strong off-center glare obscures the background near the small target.
+13,11025,ambiguous,The target is small and its outer arms are difficult to resolve.
+14,557,ambiguous,The central galaxy is smooth and elongated with weak outer structure.
+15,71,nearby source,A bright compact neighbor sits just outside the blue target.
+16,11810,nearby source,A bright compact source overlaps the lower edge of the disk.
+17,11650,nearby source,A bright red source and a fainter source sit just above the disk.
+18,2925,ambiguous,Two blue concentrations and diffuse light fit both irregular categories.
+19,15953,ambiguous,The disk is inclined and its bright elongated center may resemble a bar.
+20,8096,ambiguous,The very bright center makes any inner bar difficult to distinguish.
