@@ -8,6 +8,7 @@ from multiprocessing import TimeoutError
 import numpy as np
 import pandas as pd
 from joblib import Parallel, delayed
+from tqdm.auto import tqdm
 
 from galaxy.constants import FEATURES_DIR
 
@@ -42,8 +43,6 @@ def extract_all(name: str, fn: Callable, indices=None, n_jobs: int = -1, force: 
         from galaxy.constants import SPLIT_FILE
         indices = pd.read_csv(SPLIT_FILE)["orig_index"].to_numpy(dtype=np.int64)
     indices = np.asarray(indices, dtype=np.int64).reshape(-1)
-    images = load_raw_images(indices)
-
     def process_one(image):
         transformed = image_transform(image) if image_transform is not None else image
         result = fn(transformed)
@@ -57,24 +56,28 @@ def extract_all(name: str, fn: Callable, indices=None, n_jobs: int = -1, force: 
             row = {"feature": float(result)}
         return row
 
-    if timeout_seconds is None:
-        rows = Parallel(n_jobs=n_jobs, batch_size="auto")(
-            delayed(process_one)(image) for image in images
-        )
-    else:
-        if timeout_seconds <= 0:
-            raise ValueError("timeout_seconds must be positive")
-        rows = []
-        timeout_jobs = 2 if n_jobs == 1 else n_jobs
-        chunk_size = 128
-        for start in range(0, len(images), chunk_size):
-            image_chunk = images[start:start + chunk_size]
-            index_chunk = indices[start:start + chunk_size]
+    if timeout_seconds is not None and timeout_seconds <= 0:
+        raise ValueError("timeout_seconds must be positive")
+
+    rows = []
+    chunk_size = 128
+    timeout_jobs = 2 if n_jobs == 1 else n_jobs
+    parallel = Parallel(
+        n_jobs=timeout_jobs if timeout_seconds is not None else n_jobs,
+        batch_size=1 if timeout_seconds is not None else "auto",
+        timeout=timeout_seconds,
+    )
+    chunk_starts = range(0, len(indices), chunk_size)
+    for start in tqdm(chunk_starts, desc=f"Extracting {name}", unit="chunk"):
+        index_chunk = indices[start:start + chunk_size]
+        image_chunk = load_raw_images(index_chunk)
+        if timeout_seconds is None:
+            rows.extend(
+                parallel(delayed(process_one)(image) for image in image_chunk)
+            )
+        else:
             try:
-                chunk_rows = Parallel(n_jobs=timeout_jobs, batch_size=1, timeout=timeout_seconds)(
-                    delayed(process_one)(image) for image in image_chunk
-                )
-                rows.extend(chunk_rows)
+                rows.extend(parallel(delayed(process_one)(image) for image in image_chunk))
             except TimeoutError:
                 logger.warning(
                     "Feature chunk timed out after %.1f seconds; retrying %d images individually",
@@ -83,9 +86,7 @@ def extract_all(name: str, fn: Callable, indices=None, n_jobs: int = -1, force: 
                 )
                 for image, orig_index in zip(image_chunk, index_chunk, strict=True):
                     try:
-                        row = Parallel(n_jobs=timeout_jobs, batch_size=1, timeout=timeout_seconds)(
-                            [delayed(process_one)(image)]
-                        )[0]
+                        row = parallel([delayed(process_one)(image)])[0]
                     except TimeoutError:
                         logger.warning(
                             "Feature extraction timed out after %.1f seconds for orig_index=%d",
