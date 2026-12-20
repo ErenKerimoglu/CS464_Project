@@ -199,8 +199,8 @@ together (+0.040 to +0.042) are about ten times the difference between the three
 than the move from SmallCNN to ResNet-50 (+0.036 on average, but only +0.002 to +0.022 on the two SmallCNN seeds
 that trained fully), and more than three times what ImageNet pretraining adds to
 ResNet-50 (+0.012, E2). Only for the ViT does pretraining matter more (E2). The 8 lossless dihedral views already give the full benefit on unrotated images.
-Once augmentation is used, every model family is nearly rotation-invariant (accuracy varies by < 0.3 points over
-360°), and CNN and ViT perform the same. Without it, the ViT falls far behind. The architecture's inductive bias
+Once augmentation is used, every model family is nearly rotation-invariant (the std of the accuracy over 360° is below
+0.3 points, and no angle is more than 0.3 points worse than 0°), and CNN and ViT perform the same. Without it, the ViT falls far behind. The architecture's inductive bias
 therefore matters exactly when orientation is *not* handled in training. Building the symmetry into the architecture
 is the most parameter-efficient route: a D4-equivariant CNN with 1.4 M parameters and no pretraining matches
 pretrained ResNet-50, and it gains less than half as much from augmentation as the standard CNNs.
