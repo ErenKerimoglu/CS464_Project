@@ -89,6 +89,22 @@ def test_tta_sweep_is_tiled_to_full_circle(e1_runs):
     assert none.drop_0_to_worst > 0 and none.worst_angle % 90 != 0
 
 
+def test_rotation_table_shows_the_number_of_tested_angles(e1_runs):
+    """Classical models with morphology features are swept at the four exact angles only (#24)."""
+    rng = np.random.default_rng(2)
+    y = np.tile(np.arange(NUM_CLASSES), N // NUM_CLASSES)
+    for a in (0, 90, 180, 270):
+        _save(run_dir("baselines_classical", "xgboost", 0, root=e1_runs), eval_name_for("test", a), rng, y, 0.7,
+              "xgboost", {"rotation_deg": float(a)})
+    summary = orientation.e1_rotation_summary(orientation.e1_sweep(load_evals(root=e1_runs)))
+    lines = orientation.e1_rotation_markdown(summary).splitlines()
+    header = next(line for line in lines if line.startswith("| model"))
+    col = [c.strip() for c in header.split("|")].index("angles")
+    angles = {c[1].strip(): c[col].strip() for c in (line.split("|") for line in lines if line.startswith("| "))}
+    assert angles["XGBoost"] == "4"
+    assert angles["ResNet-50 (no aug.)"] == angles["ResNet-50 (no aug.) + TTA-8"] == "24"
+
+
 def test_write_all_adds_e1_outputs_idempotently(e1_runs, tmp_path):
     df = load_evals(root=e1_runs)
     tables, figures = tmp_path / "tables", tmp_path / "figures"

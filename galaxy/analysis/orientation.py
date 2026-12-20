@@ -9,8 +9,8 @@ Outputs, written only once E1 results exist (a ``e1_orientation`` run, a TTA-8 e
 
 * ``results/tables/e1_table.{csv,md}``: rows = model, columns = {no aug., no aug. + TTA-8, rot/flip, rot/flip +
   TTA-8, D4}, test macro-F1 and accuracy (mean ± std over seeds), plus the augmentation and TTA effects.
-* ``results/tables/e1_rotation.{csv,md}``: per model/variant, accuracy at 0°, mean and worst-case accuracy over the
-  24 test angles and the orientation sensitivity (std over angles, in points).
+* ``results/tables/e1_rotation.{csv,md}``: per model/variant, number of tested angles, accuracy at 0°, mean and
+  worst-case accuracy over those angles and the orientation sensitivity (std over angles, in points).
 * ``results/figures/e1/accuracy_vs_angle.{pdf,png}``: the headline figure.
 
 TTA-8 averages over the dihedral group D4, so its predictions repeat exactly every 90° (asserted in
@@ -174,17 +174,20 @@ def e1_rotation_summary(sweep: pd.DataFrame) -> pd.DataFrame:
 def e1_rotation_markdown(summary: pd.DataFrame) -> str:
     from .aggregate import GENERATED, _md_table
 
-    rows = [[r.label, str(int(r.n_seeds)), f"{r.acc_at_0:.3f}", f"{r.acc_mean_over_angles:.3f}",
+    rows = [[r.label, str(int(r.n_seeds)), str(int(r.n_angles)), f"{r.acc_at_0:.3f}", f"{r.acc_mean_over_angles:.3f}",
              f"{r.acc_worst:.3f} ({r.worst_angle:.0f}°)", f"{100 * r.drop_0_to_worst:.2f}",
              f"{100 * r.orientation_sensitivity:.2f}", f"{r.f1_mean_over_angles:.3f}"] for r in summary.itertuples()]
     return "\n".join([
         "# E1b: accuracy under test-time rotation", "", GENERATED, "",
-        "Every test image is rotated by 0°, 15°, …, 345° (24 angles; the full 256 px image is rotated, then "
-        "center-cropped). Accuracy is the mean over seeds at each angle. *Orientation sensitivity* = std of the "
-        "accuracy over the 24 angles (percentage points); lower is more rotation-invariant. TTA-8 sweeps are "
-        "evaluated at 0-75° and repeated every 90°, which is exact for D4-averaged predictions.", "",
-        _md_table(["model (training policy)", "seeds", "acc at 0°", "mean acc over angles", "worst acc (angle)",
-                   "drop 0° → worst (pt)", "orientation sensitivity (pt)", "mean macro-F1 over angles"], rows), ""])
+        "Every test image is rotated (the full 256 px image, then center-cropped). The full sweep has 24 angles: 0°, "
+        "15°, …, 345°. Rows with 4 angles were tested only at 0°, 90°, 180° and 270°, where the rotation is exact, so "
+        "their mean, worst accuracy and sensitivity are not comparable with the 24-angle rows. Accuracy is the mean "
+        "over seeds at each angle. *Orientation sensitivity* = std of the accuracy over the tested angles (percentage "
+        "points); lower is more rotation-invariant. TTA-8 sweeps are evaluated at 0-75° and repeated every 90°, which "
+        "is exact for D4-averaged predictions.", "",
+        _md_table(["model (training policy)", "seeds", "angles", "acc at 0°", "mean acc over angles",
+                   "worst acc (angle)", "drop 0° → worst (pt)", "orientation sensitivity (pt)",
+                   "mean macro-F1 over angles"], rows), ""])
 
 
 def plot_accuracy_vs_angle(sweep: pd.DataFrame, path) -> list[Path]:
