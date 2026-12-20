@@ -136,3 +136,16 @@ def test_compare_two_evals_of_one_run(e1_runs, capsys):
                                    eval_name_b="test", n=50, root=e1_runs)
     assert out["n_seeds"] == 3 and out["delta"] != 0
     assert "[test_tta8 vs test, 3 seeds]" in capsys.readouterr().out
+
+
+def test_angle_pattern_band_ignores_seed_level_offsets():
+    """Seeds that differ only by a constant level give a zero band: the band measures the angle pattern."""
+    import pandas as pd
+
+    from galaxy.analysis.orientation import _angle_pattern_std
+
+    rows = [{"experiment": "model_family", "run_name": "small_cnn", "tta": None, "split": "test", "seed": s,
+             "rotation_deg": a, "accuracy": level + (0.01 if a == 90 else 0.0)}
+            for s, level in ((0, 0.83), (1, 0.76)) for a in (0, 90, 180)]
+    band = _angle_pattern_std(pd.DataFrame(rows)).set_index("angle")["dacc_std"]
+    assert band.tolist() == pytest.approx([0.0, 0.0, 0.0])
