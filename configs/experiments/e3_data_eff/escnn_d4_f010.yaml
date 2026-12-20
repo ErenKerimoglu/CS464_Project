@@ -1,0 +1,6 @@
+# E3 (#20): the tuned escnn_d4 recipe (#15) on 10 % of the training set. Epoch counts are x4 (see README.md here).
+defaults: [../model_family/escnn_d4.yaml]
+experiment: e3_data_eff
+run_name: escnn_d4_f010
+data: {fraction: 0.10, batch_size: 32}
+train: {max_epochs: 240, early_stopping_patience: 32, warmup_epochs: 4}
