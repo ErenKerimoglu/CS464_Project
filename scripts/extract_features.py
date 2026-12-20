@@ -52,6 +52,12 @@ def _prepare_image(image: np.ndarray) -> np.ndarray:
     return center_crop_np(to_float01(image), 180)
 
 
+def _transform_image(image: np.ndarray, feature: str, rotate_deg: float) -> np.ndarray:
+    if rotate_deg != 0:
+        return rotate_np(image, rotate_deg)
+    return image if feature == "morph" else _prepare_image(image)
+
+
 def _report_morphology(frame: pd.DataFrame, elapsed: float) -> None:
     split_df = pd.read_csv(SPLIT_FILE)[["orig_index", "label"]]
     results = split_df.merge(
@@ -113,9 +119,6 @@ def main() -> None:
     args = build_parser().parse_args()
     if args.corruption != "none":
         raise SystemExit("corruption extraction is implemented with issue #22; use no corruption for issue #7")
-    if "morph" in args.features and args.rotate != 0:
-        raise SystemExit("morphology rotation sweeps are not supported by this extractor")
-
     split_df = pd.read_csv(SPLIT_FILE)
     if args.split == "all":
         indices = split_df["orig_index"].to_numpy(np.int64)
@@ -127,9 +130,7 @@ def main() -> None:
         cache_name = _cache_name(feature, args.rotate, args.corruption, args.severity, args.split)
 
         def transform(image: np.ndarray, feature_name: str = feature) -> np.ndarray:
-            if feature_name == "morph":
-                return image
-            return rotate_np(image, args.rotate) if args.rotate != 0 else _prepare_image(image)
+            return _transform_image(image, feature_name, args.rotate)
 
         start = time.perf_counter()
         frame = extract_all(
@@ -144,7 +145,7 @@ def main() -> None:
             if feature == "morph" else None,
         )
         elapsed = time.perf_counter() - start
-        if feature == "morph":
+        if feature == "morph" and args.rotate == 0:
             _report_morphology(frame, elapsed)
         else:
             print(

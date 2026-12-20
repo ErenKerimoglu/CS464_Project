@@ -1,0 +1,65 @@
+run_name,n_seeds,true_class,predicted_class,rate
+svm_rbf_f010,1,Disturbed,Unbarred Loose Spiral,0.348101
+svm_rbf_f010,1,Unbarred Tight Spiral,Unbarred Loose Spiral,0.326007
+svm_rbf_f010,1,Cigar Shaped Smooth,Edge-on with Bulge,0.3
+svm_rbf_f010,1,Barred Spiral,Unbarred Loose Spiral,0.27451
+svm_rbf_f010,1,Unbarred Tight Spiral,Barred Spiral,0.234432
+svm_rbf_f010,1,Edge-on without Bulge,Edge-on with Bulge,0.230047
+svm_rbf_f010,1,Cigar Shaped Smooth,In-between Round Smooth,0.2
+svm_rbf_f010,1,In-between Round Smooth,Round Smooth,0.191419
+svm_rbf_f025,1,Disturbed,Unbarred Loose Spiral,0.329114
+svm_rbf_f025,1,Cigar Shaped Smooth,Edge-on with Bulge,0.32
+svm_rbf_f025,1,Unbarred Tight Spiral,Unbarred Loose Spiral,0.263736
+svm_rbf_f025,1,Cigar Shaped Smooth,In-between Round Smooth,0.22
+svm_rbf_f025,1,Barred Spiral,Unbarred Loose Spiral,0.218954
+svm_rbf_f025,1,Unbarred Tight Spiral,Barred Spiral,0.190476
+svm_rbf_f025,1,Disturbed,In-between Round Smooth,0.170886
+svm_rbf_f025,1,Disturbed,Round Smooth,0.14557
+svm_rbf_f050,1,Cigar Shaped Smooth,Edge-on with Bulge,0.38
+svm_rbf_f050,1,Disturbed,Unbarred Loose Spiral,0.348101
+svm_rbf_f050,1,Unbarred Tight Spiral,Unbarred Loose Spiral,0.274725
+svm_rbf_f050,1,Cigar Shaped Smooth,In-between Round Smooth,0.26
+svm_rbf_f050,1,Barred Spiral,Unbarred Loose Spiral,0.212418
+svm_rbf_f050,1,Unbarred Loose Spiral,Unbarred Tight Spiral,0.177378
+svm_rbf_f050,1,Disturbed,In-between Round Smooth,0.158228
+svm_rbf_f050,1,Disturbed,Round Smooth,0.151899
+svm_rbf_f100,1,Cigar Shaped Smooth,Edge-on with Bulge,0.38
+svm_rbf_f100,1,Unbarred Tight Spiral,Unbarred Loose Spiral,0.311355
+svm_rbf_f100,1,Disturbed,Unbarred Loose Spiral,0.28481
+svm_rbf_f100,1,Cigar Shaped Smooth,In-between Round Smooth,0.24
+svm_rbf_f100,1,Disturbed,In-between Round Smooth,0.183544
+svm_rbf_f100,1,Barred Spiral,Unbarred Loose Spiral,0.169935
+svm_rbf_f100,1,Disturbed,Round Smooth,0.151899
+svm_rbf_f100,1,Unbarred Loose Spiral,Unbarred Tight Spiral,0.136247
+xgboost_f010,3,Unbarred Tight Spiral,Unbarred Loose Spiral,0.336996
+xgboost_f010,3,Barred Spiral,Unbarred Loose Spiral,0.277778
+xgboost_f010,3,Cigar Shaped Smooth,Edge-on with Bulge,0.273333
+xgboost_f010,3,Disturbed,Unbarred Loose Spiral,0.240506
+xgboost_f010,3,Unbarred Tight Spiral,Barred Spiral,0.233211
+xgboost_f010,3,Cigar Shaped Smooth,In-between Round Smooth,0.18
+xgboost_f010,3,Disturbed,In-between Round Smooth,0.179325
+xgboost_f010,3,Cigar Shaped Smooth,Unbarred Loose Spiral,0.14
+xgboost_f025,3,Disturbed,Unbarred Loose Spiral,0.291139
+xgboost_f025,3,Unbarred Tight Spiral,Unbarred Loose Spiral,0.274725
+xgboost_f025,3,Cigar Shaped Smooth,Edge-on with Bulge,0.233333
+xgboost_f025,3,Barred Spiral,Unbarred Loose Spiral,0.224401
+xgboost_f025,3,Cigar Shaped Smooth,In-between Round Smooth,0.206667
+xgboost_f025,3,Disturbed,In-between Round Smooth,0.200422
+xgboost_f025,3,Unbarred Tight Spiral,Barred Spiral,0.17094
+xgboost_f025,3,Disturbed,Round Smooth,0.122363
+xgboost_f050,3,Disturbed,Unbarred Loose Spiral,0.295359
+xgboost_f050,3,Unbarred Tight Spiral,Unbarred Loose Spiral,0.264957
+xgboost_f050,3,Cigar Shaped Smooth,Edge-on with Bulge,0.246667
+xgboost_f050,3,Disturbed,In-between Round Smooth,0.198312
+xgboost_f050,3,Barred Spiral,Unbarred Loose Spiral,0.169935
+xgboost_f050,3,Cigar Shaped Smooth,In-between Round Smooth,0.166667
+xgboost_f050,3,Disturbed,Round Smooth,0.137131
+xgboost_f050,3,Unbarred Loose Spiral,Unbarred Tight Spiral,0.132819
+xgboost_f100,3,Disturbed,Unbarred Loose Spiral,0.303797
+xgboost_f100,3,Unbarred Tight Spiral,Unbarred Loose Spiral,0.284493
+xgboost_f100,3,Cigar Shaped Smooth,Edge-on with Bulge,0.273333
+xgboost_f100,3,Disturbed,In-between Round Smooth,0.183544
+xgboost_f100,3,Barred Spiral,Unbarred Loose Spiral,0.167756
+xgboost_f100,3,Cigar Shaped Smooth,In-between Round Smooth,0.166667
+xgboost_f100,3,Barred Spiral,Unbarred Tight Spiral,0.107843
+xgboost_f100,3,Disturbed,Round Smooth,0.105485

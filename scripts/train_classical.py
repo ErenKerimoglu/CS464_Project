@@ -278,6 +278,7 @@ def _run_one(
     fraction: float,
     params: dict,
     prepared: dict,
+    experiment: str = "baselines_classical",
 ) -> dict:
     X_train, y_train, _ = prepared["train"]
     X_val, y_val, val_indices = prepared["val"]
@@ -286,8 +287,8 @@ def _run_one(
 
     estimator = _make_estimator(model_name, params, seed, probabilities=True)
     _fit_estimator(estimator, model_name, X_train, y_train, X_val, y_val)
-    run_name = model_name if tuple(feature_sets) == FEATURE_SET_NAMES else f"{model_name}_{'_'.join(feature_sets)}"
-    output_dir = run_dir("baselines_classical", run_name, seed)
+    run_name = _run_name(model_name, feature_sets, experiment, fraction)
+    output_dir = run_dir(experiment, run_name, seed)
     output_dir.mkdir(parents=True, exist_ok=True)
 
     config = {
@@ -326,6 +327,13 @@ def _run_one(
     }
 
 
+def _run_name(model_name: str, feature_sets: Sequence[str], experiment: str, fraction: float) -> str:
+    run_name = model_name if tuple(feature_sets) == FEATURE_SET_NAMES else f"{model_name}_{'_'.join(feature_sets)}"
+    if experiment == "e3_data_eff":
+        run_name += f"_f{int(round(fraction * 100)):03d}"
+    return run_name
+
+
 def _write_ablation_table(rows: list[dict]) -> Path:
     results = pd.DataFrame(rows)
     table = results.groupby("features", sort=False).agg(
@@ -348,6 +356,12 @@ def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--tune", action="store_true", help="Tune hyperparameters on validation macro-F1")
     parser.add_argument("--n-trials", type=int, default=50)
     parser.add_argument("--seed", type=int, help="Run one seed (default: 0 for LR/SVM, 0/1/2 for XGBoost)")
+    parser.add_argument(
+        "--experiment",
+        choices=("baselines_classical", "e3_data_eff"),
+        default="baselines_classical",
+        help="Results experiment folder",
+    )
     parser.add_argument("--features", nargs="+", choices=FEATURE_SET_NAMES, default=None)
     parser.add_argument("--fraction", type=float, default=1.0, help="Nested train subset fraction in (0, 1]")
     parser.add_argument(
@@ -409,14 +423,14 @@ def main(argv: Sequence[str] | None = None) -> int:
             )
             for seed in seeds:
                 rows.append(_run_one(
-                    args.model, feature_variant, seed, args.fraction, params, variant_data,
+                    args.model, feature_variant, seed, args.fraction, params, variant_data, args.experiment,
                 ))
         _write_ablation_table(rows)
     else:
         if prepared is None:
             prepared = _prepare_feature_data(feature_sets, args.fraction)
         for seed in seeds:
-            _run_one(args.model, feature_sets, seed, args.fraction, params, prepared)
+            _run_one(args.model, feature_sets, seed, args.fraction, params, prepared, args.experiment)
     return 0
 
 
