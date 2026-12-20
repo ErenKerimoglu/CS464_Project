@@ -5,7 +5,7 @@
 
 ## Data
 
-**Source.** Galaxy10 DECaLS is distributed by astroNN (Leung & Bovy 2019) as one HDF5 file (`Galaxy10_DECals.h5`,
+**Source.** Galaxy10 DECaLS is distributed by astroNN (Leung & Bovy) as one HDF5 file (`Galaxy10_DECals.h5`,
 Zenodo record 10845026). It contains 17,736 images of 256 × 256 pixels. For each image it also stores the class label,
 sky coordinates (RA, Dec), redshift and pixel scale. The images come from the DESI Legacy Imaging Surveys (Dey et al.
 2019). The labels come from volunteer votes in Galaxy Zoo DECaLS (Walmsley et al. 2022): a galaxy is assigned a class
@@ -108,7 +108,7 @@ them exactly.
 ## References
 
 * Dey, A., et al. (2019). Overview of the DESI Legacy Imaging Surveys. *The Astronomical Journal*, 157, 168.
-* Leung, H. W., & Bovy, J. (2019). Deep learning of multi-element abundances from high-resolution spectroscopic data.
-  *Monthly Notices of the Royal Astronomical Society*, 483, 3255–3277. (astroNN; Galaxy10 DECaLS distribution.)
+* Leung, H. W., & Bovy, J. Galaxy10 DECaLS dataset. astroNN documentation,
+  https://astronn.readthedocs.io/en/latest/galaxy10.html.
 * Walmsley, M., et al. (2022). Galaxy Zoo DECaLS: Detailed visual morphology measurements from volunteers and deep
   learning for 314,000 galaxies. *Monthly Notices of the Royal Astronomical Society*, 509, 3966–3988.
