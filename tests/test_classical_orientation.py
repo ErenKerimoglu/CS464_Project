@@ -15,8 +15,11 @@ def test_rotation_cache_suffix_uses_clean_cache_at_zero():
     assert _orientation["_cache_suffix"](45) == "test_rot045"
 
 
-def test_morphology_sweep_uses_90_degree_steps():
-    assert _orientation["_morphology_angles"](list(range(0, 360, 15))) == [0, 90, 180, 270]
+def test_morphology_sweep_uses_45_degree_steps():
+    angles = list(range(0, 360, 15))
+    assert _orientation["_morphology_angles"](angles) == list(range(0, 360, 45))
+    assert _orientation["_variant_angles"](("morph",), angles) == list(range(0, 360, 45))
+    assert _orientation["_variant_angles"](("hog",), angles) == angles
 
 
 def test_orientation_variants_use_estimator_family_names():

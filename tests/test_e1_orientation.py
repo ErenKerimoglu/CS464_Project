@@ -87,6 +87,9 @@ def test_tta_sweep_is_tiled_to_full_circle(e1_runs):
     none, rotflip = summary.loc["ResNet-50 (no aug.)"], summary.loc["ResNet-50 (rot/flip aug.)"]
     assert none.orientation_sensitivity > rotflip.orientation_sensitivity
     assert none.drop_0_to_worst > 0 and none.worst_angle % 90 != 0
+    markdown = orientation.e1_rotation_markdown(summary.reset_index())
+    assert "over each run's sampled angles" in markdown
+    assert "| 24 |" in markdown
 
 
 def test_write_all_adds_e1_outputs_idempotently(e1_runs, tmp_path):

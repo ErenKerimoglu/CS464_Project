@@ -12,9 +12,9 @@ tuned parameters because the baseline runs retain predictions and metrics rather
 
 The 256 × 256 test images are rotated and center-cropped to 180 × 180, matching the deep-model geometry. HOG-only
 XGBoost is evaluated at 0°, 15°, …, 345°; models using morphology (the full-feature Logistic Regression, RBF SVM,
-and XGBoost, plus morphology-only XGBoost) are evaluated at 0°, 90°, 180°, and 270° because morphology extraction
-is especially expensive on the available CPU. The feature-group variants help identify which groups drive
-orientation sensitivity.
+and XGBoost, plus morphology-only XGBoost) are evaluated at 45° increments because morphology extraction is
+especially expensive on the available CPU. The feature-group variants help identify which groups drive orientation
+sensitivity.
 
 For data efficiency, tuned XGBoost and SVM models use the same nested training subsets at 10%, 25%, 50%, and 100%.
 XGBoost is repeated across seeds 0–2; SVM uses seed 0.
@@ -52,19 +52,19 @@ XGBoost values are mean ± standard deviation over three seeds; SVM has one seed
 ## Orientation robustness (#24)
 
 Accuracy is averaged across seeds at each angle, then across the sampled angles for each model. The full-feature
-models and morphology-only XGBoost use four right-angle checks; HOG-only XGBoost uses the full 15° sweep.
+models and morphology-only XGBoost use eight 45°-increment checks; HOG-only XGBoost uses the full 15° sweep.
 
 | model | sampled angles | 0° accuracy | mean accuracy | minimum accuracy |
 |---|---|---:|---:|---:|
-| Logistic Regression, all features | 0°, 90°, 180°, 270° | 0.615 | 0.621 | 0.613 |
-| RBF SVM, all features | 0°, 90°, 180°, 270° | 0.653 | 0.653 | 0.646 |
-| XGBoost, all features | 0°, 90°, 180°, 270° | 0.701 | 0.702 | 0.700 |
+| Logistic Regression, all features | 0°, 45°, …, 315° | 0.615 | 0.615 | 0.605 |
+| RBF SVM, all features | 0°, 45°, …, 315° | 0.653 | 0.646 | 0.636 |
+| XGBoost, all features | 0°, 45°, …, 315° | 0.700 | 0.696 | 0.688 |
 | XGBoost, HOG only | 0°, 15°, …, 345° | 0.566 | 0.554 | 0.540 |
-| XGBoost, morphology only | 0°, 90°, 180°, 270° | 0.575 | 0.570 | 0.567 |
+| XGBoost, morphology only | 0°, 45°, …, 315° | 0.575 | 0.569 | 0.562 |
 
-All-feature XGBoost was stable over the four tested right angles. HOG-only XGBoost had lower accuracy and showed
-more variation over the denser sweep, with its lowest mean accuracy at 75°. The morphology results are sampled only
-at right angles and should not be interpreted as a full rotation sweep. The underlying per-angle metrics are in
+All-feature XGBoost was stable over the eight sampled angles. HOG-only XGBoost had lower accuracy and showed
+variation over the denser sweep, with its lowest mean accuracy at 75°. The morphology-based results use the 45°
+fallback sampling interval rather than the full 15° grid. The underlying per-angle metrics are in
 `results/tables/classical_orientation.csv`; the accuracy plot is in `results/figures/classical/orientation_accuracy_vs_angle.png`.
 
 ## Reproduction

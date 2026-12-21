@@ -37,7 +37,7 @@ VARIANTS = (
     ("xgboost", ("hog",), SEEDS),
     ("xgboost", ("morph",), SEEDS),
 )
-MORPHOLOGY_ROTATION_STEP = 90
+MORPHOLOGY_ROTATION_STEP = 45
 
 
 def _cache_suffix(angle: float) -> str:
@@ -75,6 +75,10 @@ def _extract_features(angles: list[float], n_jobs: int) -> None:
 
 def _morphology_angles(angles: list[float]) -> list[float]:
     return [angle for angle in angles if angle % MORPHOLOGY_ROTATION_STEP == 0]
+
+
+def _variant_angles(feature_sets: tuple[str, ...], angles: list[float]) -> list[float]:
+    return _morphology_angles(angles) if "morph" in feature_sets else angles
 
 
 def _prepare_model(model_name: str, feature_sets: tuple[str, ...], seed: int, params: dict):
@@ -176,7 +180,7 @@ def main(argv=None) -> int:
         _extract_features(angles, args.n_jobs)
 
     for model_name, feature_sets, seeds in VARIANTS:
-        variant_angles = angles if feature_sets == ("hog",) else morph_angles
+        variant_angles = _variant_angles(feature_sets, angles)
         _evaluate_variant(model_name, feature_sets, seeds, variant_angles)
     return 0
 

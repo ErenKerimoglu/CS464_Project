@@ -9,8 +9,8 @@ ResNet-50 (no aug.),e1_orientation,resnet50_none,none,24,3,0.83708,0.828226,285,
 SmallCNN (rot/flip aug.),model_family,small_cnn,none,24,3,0.836218,0.829108,270,0.00291733,0.815545,0.832009,0.00290074
 ConvNeXt-T (no aug.),e1_orientation,convnext_tiny_none,none,24,3,0.832445,0.823055,240,0.00664075,0.809841,0.844369,0.0213142
 ViT-S/16 (no aug.),e1_orientation,vit_small_none,none,24,3,0.814268,0.808173,300,0.00373078,0.785445,0.816749,0.00857611
-XGBoost,baselines_classical,xgboost,none,4,3,0.701759,0.700214,180,0.00170232,0.654818,0.700467,0.000252239
-SVM (RBF),baselines_classical,svm_rbf,none,4,1,0.652478,0.645857,180,0.00472947,0.594999,0.653424,0.00756716
-LogReg,baselines_classical,logreg,none,4,1,0.620507,0.613318,270,0.00650402,0.561342,0.614832,0.00151343
-XGBoost (morph),baselines_classical,xgboost_morph,none,4,3,0.569965,0.566906,270,0.0028319,0.517045,0.5746,0.00769328
+XGBoost,baselines_classical,xgboost,none,8,3,0.695863,0.688233,315,0.00610507,0.64644,0.700467,0.0122336
+SVM (RBF),baselines_classical,svm_rbf,none,8,1,0.646519,0.635641,135,0.00737009,0.58699,0.653424,0.0177828
+LogReg,baselines_classical,logreg,none,8,1,0.614974,0.604616,45,0.007907,0.556904,0.614832,0.0102157
+XGBoost (morph),baselines_classical,xgboost_morph,none,8,3,0.56924,0.562492,225,0.00395671,0.518053,0.5746,0.0121075
 XGBoost (hog),baselines_classical,xgboost_hog,none,24,3,0.55379,0.539791,75,0.00628322,0.471142,0.565519,0.0257283

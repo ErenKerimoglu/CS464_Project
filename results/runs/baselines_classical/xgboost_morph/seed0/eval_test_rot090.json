@@ -6,8 +6,8 @@
   "eval_name": "test_rot090",
   "split": "test",
   "split_version": "v1",
-  "git_commit": "1a44ee5-dirty",
-  "timestamp": "2026-12-20T14:39:54",
+  "git_commit": "fcaa3db-dirty",
+  "timestamp": "2026-12-21T22:07:34",
   "config": {
     "model": "xgboost",
     "features": [

@@ -1,7 +1,6 @@
 <!-- Draft (#17, #23, owner: Eren). Every number must come from results/tables/{e1_table,e1_rotation}.md and
      `scripts/aggregate_results.py --compare`; regenerate with `python scripts/aggregate_results.py`.
-     Sessions A, B and C and the escnn runs (#65) are in. TODO markers wait for the escnn TTA-8/rotation sweeps (#13)
-     and the classical sweeps (#24). -->
+     Sessions A, B and C and the escnn runs (#65) are in. The escnn TTA-8/rotation sweeps (#13) are still pending. -->
 
 # E1: Does orientation matter?
 
@@ -99,6 +98,22 @@ size of the seed-to-seed standard deviation, and far smaller than the 4-point ga
 models. No angle is
 worse than 0° by more than 0.3 points. The CNN and the ViT behave the same way, so with augmentation the missing
 convolutional prior does not show up as orientation sensitivity.
+
+**Classical baselines are included in the same rotation comparison.** HOG-only XGBoost and the deep models use all 24
+angles; models using morphology use the 8-angle, 45°-increment fallback because feature extraction is expensive.
+
+| classical model | angles | acc at 0° | mean acc | worst acc (angle) | orientation sensitivity |
+|---|---:|---:|---:|---:|---:|
+| XGBoost, all features | 8 | 0.700 | 0.696 | 0.688 (315°) | 0.61 pt |
+| SVM (RBF), all features | 8 | 0.653 | 0.647 | 0.636 (135°) | 0.74 pt |
+| Logistic Regression, all features | 8 | 0.615 | 0.615 | 0.605 (45°) | 0.79 pt |
+| XGBoost, morphology only | 8 | 0.575 | 0.569 | 0.562 (225°) | 0.40 pt |
+| XGBoost, HOG only | 24 | 0.566 | 0.554 | 0.540 (75°) | 0.63 pt |
+
+The full-feature XGBoost is the strongest classical baseline and is close to its clean accuracy across the sampled
+angles. These classical means use a coarser angle grid for morphology-based models than the deep-model means, so
+compare their worst-case and average values with that sampling difference in mind. The per-angle results and the
+combined headline plot are in `results/tables/e1_rotation.md` and `results/figures/e1/accuracy_vs_angle.pdf`.
 
 **An interpolation effect, not an orientation effect.** The small variation that remains is systematic. Every model
 is about 0.5 points *less* accurate at the four exact angles (0°, 90°, 180°, 270°) than at the 20 interpolated ones
