@@ -28,7 +28,7 @@ invariance to them is approximate.
 al. 2023). Pandya et al. (2023) apply E(2)-equivariant networks to Galaxy10 DECaLS and report gains in accuracy and in
 robustness over non-equivariant baselines, which motivated our equivariant model. These numbers are not directly
 comparable with ours: published work uses all 17,736 images with different splits and training budgets, whereas we
-remove 59 pairs of duplicate images with conflicting labels before splitting (Section 3), and we report the mean of
+remove 59 pairs of duplicate images with conflicting labels before splitting (Section 2), and we report the mean of
 three seeds on one frozen split.
 
 **Architectures and transfer learning.** Our deep models cover three design families: residual CNNs (ResNet-50; He et
