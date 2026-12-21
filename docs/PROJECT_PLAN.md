@@ -373,10 +373,22 @@ classical features and the T4 smoke runs are all merged.
 |-----------|-------|---------------|
 | **P1 – Progress report** | **Fri 27 Nov** | At least two models trained on the full data and compared on the same test set (best checkpoint chosen by val macro-F1): ResNet-50, ConvNeXt-T, ViT-S, SmallCNN with default hyperparameters (seed 0), the classical baselines, and a first orientation result (ResNet-50 `none` vs `rotflip` + rotation sweep). Tracked in the progress-report issue. |
 | **M2 – Core experiments** | 28 Nov – 13 Dec | Tuning (#15), family comparison with 3 seeds (#19), escnn (#13), E1a (#17), classical baselines (#14) |
-| **M3 – Additional experiments + analysis** | 14 Dec – 27 Dec | E1b sweep + headline figure (#23, #24), E2 (#21), E4 (#18), confusion analysis (#25). Optional experiments only if agreed and time is left. |
-| **M4 – Report** | 28 Dec – 3 Jan | Final report + slides, all figures regenerated from committed results |
+| **M3 – Additional experiments + analysis** | 14 Dec – 22 Dec | E1b sweep + headline figure (#23, #24), E2 (#21), E4 (#18), confusion analysis (#25). **Results freeze: Tue 22 Dec, 23:59.** |
+| **M4 – Slides + report** | 21 Dec – 25 Dec | Slides uploaded **Wed 23 Dec (night)**, presented in class **Thu 24 Dec**. Final report and the submission zip uploaded by **Fri 25 Dec, 23:59**. |
 
-**Shift the dates to match the official CS464 deadlines** once they are announced.
+**Official deadlines (announced 21 Dec), which replace the earlier M3/M4 dates:**
+
+| Date | What |
+|------|------|
+| Tue 22 Dec, 23:59 | Results freeze: every result that goes into the slides and the report is merged on `main`. Anything later stays out. |
+| Wed 23 Dec, night | Presentation slides uploaded. |
+| Thu 24 Dec | Presentation in class. |
+| Thu 24 Dec, 12:00 | Final versions of all report sections on `main`, so the report can be assembled. |
+| Fri 25 Dec, 23:59 | Final submission: one zip, `10_project_final.zip` (report, presentation, source code), uploaded by one member. |
+
+With these dates, the optional experiments (E3, E5, the Grad-CAM/t-SNE part of E6, SDSS) are not run for the final
+submission unless their results are merged by the results freeze. The report mentions them as future work. The report
+outline required by the course and the section owners are in [`report/README.md`](../report/README.md).
 
 Critical path: **#3 split → #9 dataset → #4 trainer → #12 backbones → #15 tuning → #19 family → #23 synthesis → #27 report.**
 Until #9 is merged, people can develop against the contracts using the synthetic fixtures in `tests/conftest.py`.
