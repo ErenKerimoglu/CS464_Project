@@ -34,6 +34,16 @@ Status values: `planned` · `running` · `done` · `failed (reason)` · `results
   (#13, #19): the team checkpoint dataset.
 * **commit:** the short hash the runner prints (`running commit ...`). It is also stored in every `eval_*.json`.
 
+## E4 training logs
+
+The nine E4 run directories contain training logs and summaries recovered
+from the [original Kaggle training notebook's stdout](https://www.kaggle.com/code/eftelyaa/cs464-e4-imbalance).
+Epoch indices are zero-based, following the trainer's CSV format. Metrics,
+learning rates and durations retain the precision printed in stdout. Summary
+times are converted from rounded minutes to seconds. Peak GPU memory was
+unavailable. The original test accuracy and macro-F1 printed for each run
+match the committed E4 evaluations at stdout precision.
+
 ## Shared checkpoints (evaluation-only experiments: E5 #22, E6 #25, ...)
 
 Two private Kaggle datasets hold `best.pt` files. Both are shared **by username** with every team member (viewer), so
