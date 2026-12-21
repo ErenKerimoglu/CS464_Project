@@ -6,8 +6,8 @@
   "eval_name": "test_rot270",
   "split": "test",
   "split_version": "v1",
-  "git_commit": "1a44ee5-dirty",
-  "timestamp": "2026-12-20T14:22:44",
+  "git_commit": "fcaa3db-dirty",
+  "timestamp": "2026-12-21T22:07:20",
   "config": {
     "model": "xgboost",
     "features": [
@@ -197,7 +197,7 @@
     "n_samples": 2643
   },
   "extra": {
-    "rotation_deg": 270.0,
+    "rotation_deg": 270,
     "corruption": null,
     "severity": null,
     "tta": null,

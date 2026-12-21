@@ -200,17 +200,19 @@ def e1_rotation_markdown(summary: pd.DataFrame) -> str:
     rows = [[r.label, str(int(r.n_seeds)), str(int(r.n_angles)), f"{r.acc_at_0:.3f}", f"{r.acc_mean_over_angles:.3f}",
              f"{r.acc_worst:.3f} ({r.worst_angle:.0f}°)", f"{100 * r.drop_0_to_worst:.2f}",
              f"{100 * r.orientation_sensitivity:.2f}", f"{r.f1_mean_over_angles:.3f}"] for r in summary.itertuples()]
+    headers = [
+        "model (training policy)", "seeds", "angles", "acc at 0°", "mean acc over angles", "worst acc (angle)",
+        "drop 0° → worst (pt)", "orientation sensitivity (pt)", "mean macro-F1 over angles",
+    ]
     return "\n".join([
         "# E1b: accuracy under test-time rotation", "", GENERATED, "",
-        "Every test image is rotated (the full 256 px image, then center-cropped). The full sweep has 24 angles: 0°, "
-        "15°, …, 345°. Rows with 4 angles were tested only at 0°, 90°, 180° and 270°, where the rotation is exact, so "
-        "their mean, worst accuracy and sensitivity are not comparable with the 24-angle rows. Accuracy is the mean "
-        "over seeds at each angle. *Orientation sensitivity* = std of the accuracy over the tested angles (percentage "
-        "points); lower is more rotation-invariant. TTA-8 sweeps are evaluated at 0-75° and repeated every 90°, which "
-        "is exact for D4-averaged predictions.", "",
-        _md_table(["model (training policy)", "seeds", "angles", "acc at 0°", "mean acc over angles",
-                   "worst acc (angle)", "drop 0° → worst (pt)", "orientation sensitivity (pt)",
-                   "mean macro-F1 over angles"], rows), ""])
+        "Each test image is rotated and center-cropped. Deep models and HOG-only XGBoost use 24 angles "
+        "(0°, 15°, …, 345°); classical models that use morphology use 8 angles at 45° increments to control "
+        "feature-extraction cost. Their average and worst-case scores are therefore based on coarser angle sampling. "
+        "Accuracy is the mean over seeds at each angle. *Orientation sensitivity* = std of accuracy over each run's "
+        "sampled angles (percentage points); lower is more rotation-invariant. TTA-8 sweeps are evaluated at 0-75° "
+        "and repeated every 90°, which is exact for D4-averaged predictions.", "",
+        _md_table(headers, rows), ""])
 
 
 FULL_SWEEP_MIN_ANGLES = 12   # fewer tested angles: drawn as markers only (no line between untested angles)
