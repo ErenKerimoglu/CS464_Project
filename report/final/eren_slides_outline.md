@@ -51,7 +51,7 @@ Table (test macro-F1, mean of 3 seeds, from `results/tables/e1_table.md`):
 | ResNet-50 | 0.829 | 0.857 | 0.869 |
 | ConvNeXt-T | 0.828 | 0.861 | 0.870 |
 | ViT-S/16 | 0.784 | 0.861 | 0.866 |
-| Equivariant CNN (D4), 1.4M params | 0.839 | 0.852 | [pending] |
+| Equivariant CNN (D4), 1.4M params | 0.839 | 0.852 | 0.852 (no change: exactly invariant) |
 
 - Augmentation: +0.029 (ResNet-50), +0.033 (ConvNeXt-T), +0.077 (ViT). TTA-8 adds about +0.01 more for the CNNs.
 - With augmentation, the three pretrained families are within 0.004 of each other (not significant).
@@ -68,7 +68,9 @@ Table (test macro-F1, mean of 3 seeds, from `results/tables/e1_table.md`):
 - **Interpolation effect:** models trained on interpolated rotations are about 0.5 points worse at exact multiples
   of 90°. The ResNet-50 trained only on exact 90° rotations (D4 aug.) shows the opposite: it drops 1.75 points at
   off-grid angles (0.870 → 0.852 at 30°). Part of what a rotation sweep measures is interpolation, not orientation.
-- [pending] Equivariant CNN curve (#79) and the classical 24-angle sweeps (#24).
+- The equivariant CNN is the most invariant model: 0.16 points with augmentation, and still 0.11 points without it
+  (the standard CNNs without augmentation: 0.52-0.66). It needs augmentation for accuracy, not for invariance.
+- [pending] the classical 24-angle sweeps (#24).
 
 ## 7. Take-aways for RQ1
 
