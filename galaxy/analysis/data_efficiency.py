@@ -91,7 +91,7 @@ def plot_learning_curves(table: pd.DataFrame, path) -> list[Path]:
     import matplotlib.pyplot as plt
 
     plotting.set_style()
-    fig, axes = plt.subplots(1, len(METRICS), figsize=(7.6, 3.6), sharey=True)
+    fig, axes = plt.subplots(1, len(METRICS), figsize=(7.6, 3.6), sharey=True, layout="constrained")
     fractions = sorted(table["fraction"].unique())
     for ax, (metric, title) in zip(axes, METRICS, strict=True):
         for model, g in table.groupby("model", sort=False):
