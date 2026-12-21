@@ -52,7 +52,9 @@ All tuning maximises validation macro-F1 with Optuna's TPE sampler.
 
 For the deep models, the first trial is always the default recipe, and a median pruner stops weak trials early. Only
 three or four trials per deep model ran to completion, so this was a light search. The default recipe won for ResNet-50
-and for the equivariant CNN. Before tuning, we chose the D4 symmetry group over C8 on validation macro-F1, with one
+and for the equivariant CNN. ConvNeXt-T and ViT-S/16 ended up with identical values. This is not a copying error:
+both studies used the same sampler seed and search space, so they tried the same candidates in the same order, and the
+same candidate won in both. Before tuning, we chose the D4 symmetry group over C8 on validation macro-F1, with one
 seed each.
 
 The classical models use HOG, colour and morphology features. HOG is standardised and reduced by PCA to 95 % of its
@@ -130,9 +132,11 @@ table gives the training time of the final runs, including validation after each
 | Model families (5 models × 3 seeds) | 15 | 6.3 |
 | E1 orientation (5 configurations × 3 seeds) | 15 | 7.2 |
 | E2 transfer learning (4 configurations × 3 seeds) | 12 | 3.9 |
-| **Total** | **42** | **17.3** |
+| E4 class imbalance (3 configurations × 3 seeds) | 9 | 3.8 |
+| **Total** | **51** | **21.1** |
 
-E4 adds nine ResNet-50 runs, whose training logs were not kept. The deep tuning studies took a further 2.4 hours.
+The E4 times were recovered from the printed training output and are rounded to whole seconds per epoch. The deep
+tuning studies took a further 2.4 hours.
 
 The split, configurations, tuning studies and per-galaxy test predictions are in the repository. All result tables are
 regenerated from these files by one command, `python scripts/aggregate_results.py`, and an automated check fails if a
