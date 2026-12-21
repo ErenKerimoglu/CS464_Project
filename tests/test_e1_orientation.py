@@ -92,6 +92,22 @@ def test_tta_sweep_is_tiled_to_full_circle(e1_runs):
     assert "| 24 |" in markdown
 
 
+def test_rotation_table_shows_the_number_of_tested_angles(e1_runs):
+    """Classical models with morphology features are swept at the four exact angles only (#24)."""
+    rng = np.random.default_rng(2)
+    y = np.tile(np.arange(NUM_CLASSES), N // NUM_CLASSES)
+    for a in (0, 90, 180, 270):
+        _save(run_dir("baselines_classical", "xgboost", 0, root=e1_runs), eval_name_for("test", a), rng, y, 0.7,
+              "xgboost", {"rotation_deg": float(a)})
+    summary = orientation.e1_rotation_summary(orientation.e1_sweep(load_evals(root=e1_runs)))
+    lines = orientation.e1_rotation_markdown(summary).splitlines()
+    header = next(line for line in lines if line.startswith("| model"))
+    col = [c.strip() for c in header.split("|")].index("angles")
+    angles = {c[1].strip(): c[col].strip() for c in (line.split("|") for line in lines if line.startswith("| "))}
+    assert angles["XGBoost"] == "4"
+    assert angles["ResNet-50 (no aug.)"] == angles["ResNet-50 (no aug.) + TTA-8"] == "24"
+
+
 def test_write_all_adds_e1_outputs_idempotently(e1_runs, tmp_path):
     df = load_evals(root=e1_runs)
     tables, figures = tmp_path / "tables", tmp_path / "figures"
@@ -123,3 +139,16 @@ def test_compare_two_evals_of_one_run(e1_runs, capsys):
                                    eval_name_b="test", n=50, root=e1_runs)
     assert out["n_seeds"] == 3 and out["delta"] != 0
     assert "[test_tta8 vs test, 3 seeds]" in capsys.readouterr().out
+
+
+def test_angle_pattern_band_ignores_seed_level_offsets():
+    """Seeds that differ only by a constant level give a zero band: the band measures the angle pattern."""
+    import pandas as pd
+
+    from galaxy.analysis.orientation import _angle_pattern_std
+
+    rows = [{"experiment": "model_family", "run_name": "small_cnn", "tta": None, "split": "test", "seed": s,
+             "rotation_deg": a, "accuracy": level + (0.01 if a == 90 else 0.0)}
+            for s, level in ((0, 0.83), (1, 0.76)) for a in (0, 90, 180)]
+    band = _angle_pattern_std(pd.DataFrame(rows)).set_index("angle")["dacc_std"]
+    assert band.tolist() == pytest.approx([0.0, 0.0, 0.0])

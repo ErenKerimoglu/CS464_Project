@@ -1,6 +1,11 @@
 <!-- Draft (#17, #23, owner: Eren). Every number must come from results/tables/{e1_table,e1_rotation}.md and
      `scripts/aggregate_results.py --compare`; regenerate with `python scripts/aggregate_results.py`.
+<<<<<<< HEAD
      Sessions A, B and C and the escnn runs (#65) are in. The escnn TTA-8/rotation sweeps (#13) are still pending. -->
+=======
+     Sessions A, B and C, the escnn runs (#65) and their TTA-8/rotation sweeps (#79) are in. TODO markers wait for
+     the classical sweeps (#24). -->
+>>>>>>> origin/main
 
 # E1: Does orientation matter?
 
@@ -82,23 +87,32 @@ ResNet-50, the augmentation effect may therefore be slightly overestimated.
 
 ## E1b: accuracy under test-time rotation
 
+*Figure (`results/figures/e1/accuracy_vs_angle.pdf`): change in test accuracy under test-time rotation, one panel per
+model family. The y-axis is the difference in points from the family's rot/flip model at 0°, so the gap to the
+no-augmentation curve is the augmentation effect, and the shape of each curve is its orientation sensitivity. Classical
+models, which have one variant each, are shown relative to their own 0°. Bands are ±1 std over seeds of each seed's
+change from its own 0°. Sweeps tested at only 4 angles are drawn as markers. Dotted lines mark 90° multiples, where
+the rotation needs no interpolation.*
+
 **Models trained with rotation augmentation are almost perfectly rotation-invariant**
-(Figure: `results/figures/e1/accuracy_vs_angle.pdf`; table: `results/tables/e1_rotation.md`):
+(table: `results/tables/e1_rotation.md`):
 
 | model (rot/flip) | acc at 0° | mean over 24 angles | worst angle | orientation sensitivity |
 |---|---:|---:|---:|---:|
 | ResNet-50 + TTA-8 | 0.880 | 0.884 | 0.880 (0°) | 0.26 pt |
 | ConvNeXt-T | 0.873 | 0.878 | 0.872 (180°) | 0.25 pt |
 | ViT-S/16 | 0.872 | 0.875 | 0.869 (180°) | 0.27 pt |
+| Equivariant CNN (D4) | 0.870 | 0.872 | 0.870 (180°) | 0.16 pt |
 | ResNet-50 | 0.869 | 0.873 | 0.866 (90°) | 0.28 pt |
 | SmallCNN | 0.832 | 0.836 | 0.829 (270°) | 0.29 pt |
 
 Across the full circle, the std of the accuracy over angles stays below 0.3 points for every family. That is about the
-size of the seed-to-seed standard deviation, and far smaller than the 4-point gap between SmallCNN and the pretrained
+size of the seed-to-seed standard deviation, and far smaller than the gap between SmallCNN and the pretrained
 models. No angle is
 worse than 0° by more than 0.3 points. The CNN and the ViT behave the same way, so with augmentation the missing
 convolutional prior does not show up as orientation sensitivity.
 
+<<<<<<< HEAD
 **Classical baselines are included in the same rotation comparison.** HOG-only XGBoost and the deep models use all 24
 angles; models using morphology use the 8-angle, 45°-increment fallback because feature extraction is expensive.
 
@@ -117,6 +131,10 @@ combined headline plot are in `results/tables/e1_rotation.md` and `results/figur
 
 **An interpolation effect, not an orientation effect.** The small variation that remains is systematic. Every model
 is about 0.5 points *less* accurate at the four exact angles (0°, 90°, 180°, 270°) than at the 20 interpolated ones
+=======
+**An interpolation effect, not an orientation effect.** The small variation that remains is systematic. Every
+standard model is about 0.5 points *less* accurate at the four exact angles (0°, 90°, 180°, 270°) than at the 20 interpolated ones
+>>>>>>> origin/main
 (ResNet-50 0.869 vs 0.874; ConvNeXt-T 0.874 vs 0.879; ViT-S 0.871 vs 0.876; SmallCNN 0.832 vs 0.837). The `rotflip`
 policy draws training angles from U[0°, 360°) and rotates bilinearly. Almost every training image is therefore
 slightly smoothed by interpolation, whereas test images at multiples of 90° are not. The models are thus tuned to
@@ -131,8 +149,9 @@ averaged over angles is slightly *higher* than at 0°. Two further experiments c
 | ConvNeXt-T | 0.844 | 0.833 | 0.832 | 0.823 (240°) | 0.66 pt |
 | ViT-S/16 | 0.817 | 0.816 | 0.814 | 0.808 (300°) | 0.37 pt |
 | ResNet-50 + TTA-8 | 0.861 | 0.861 | 0.858 | 0.856 (45°) | 0.16 pt |
+| Equivariant CNN (D4) | 0.858 | 0.858 | 0.857 | 0.855 (30°) | 0.11 pt |
 
-All three are best at 0°, the orientation they were trained on. The CNNs lose about one point at the exact 90°
+The three standard models are all best at 0°, the orientation they were trained on. The CNNs lose about one point at the exact 90°
 rotations and 1.3-1.5 points at the interpolated angles. The ViT is uniformly low at every angle (0.81-0.82): its
 deficit is not about orientation. Their orientation sensitivity is two to three times that of the
 augmented models (0.52-0.66 vs 0.25-0.28 points), but the worst angle is still only about 2.2 points below 0°.
@@ -170,14 +189,28 @@ needs augmentation mainly as extra training data, not to become rotation-invaria
 The D4-equivariant steerable CNN (1.4 M parameters, trained from scratch; see the
 escnn section) is invariant to the eight dihedral views by construction. With rot/flip augmentation it reaches test
 macro-F1 0.852 ± 0.011. That is +0.042 over SmallCNN, a non-equivariant CNN of similar size that is also trained from
-scratch (95 % CI +0.033 to +0.053, McNemar p < 10⁻²³). It is also level with ResNet-50, which has about 17 times more
+scratch (95 % CI +0.033 to +0.053, McNemar p < 10⁻²³). Paired by seed, the gains are +0.021, +0.084 and +0.022, each
+significant (McNemar p ≤ 0.013). The average is inflated by SmallCNN seed 1, which stopped early at epoch 19 (test
+macro-F1 0.759, against 0.827 and 0.842 for the two seeds that trained all 60 epochs). About +0.02 is therefore the
+robust estimate. It is also level with ResNet-50, which has about 17 times more
 parameters: +0.006 against ResNet-50 from scratch (CI −0.003 to +0.016) and −0.005 against pretrained ResNet-50
 (CI −0.015 to +0.004, p = 0.85). The built-in symmetry also makes the model less dependent on augmentation. Without
 augmentation it still reaches 0.839 ± 0.008, and augmentation adds +0.012 (CI +0.004 to +0.021, p < 0.001), less than
 half the gain for ResNet-50 (+0.029) and ConvNeXt-T (+0.033). Some gain is expected, because D4 covers only 90°
 rotations and flips, so intermediate angles must still be learned from the data. Without augmentation the equivariant
-model is ahead of ResNet-50 by +0.011, which is borderline (CI −0.000 to +0.023, p = 0.058). Its TTA-8 evaluation and
-rotation sweep are still pending (#13), so it does not yet appear in the E1b table and figure.
+model is ahead of ResNet-50 by +0.011, which is borderline (CI −0.000 to +0.023, p = 0.058).
+
+**Rotation sweep of the equivariant model.** The TTA-8 evaluation confirms the construction. On every seed, averaging
+over the eight dihedral views leaves test macro-F1 unchanged (+0.000), and the predicted class probabilities at 90°,
+180° and 270° differ from those at 0° by at most 0.001, which is numerical rounding. The 24-angle sweep shows that the
+model is also nearly invariant at the angles that D4 does not cover. With rot/flip augmentation, its orientation
+sensitivity is 0.16 points, the lowest of all augmented models (0.25 to 0.29), and its worst angle is only 0.01 points
+below 0°. Without augmentation it stays at 0.11 points, with the worst angle (0.855 at 30°) 0.26 points below 0°. The
+standard CNNs trained without augmentation reach 0.52 to 0.66 points and lose more than 2 points at their worst angle
+(ResNet-50: 0.851 to 0.828). The equivariant model therefore does not need augmentation to become rotation-invariant.
+For this model, augmentation raises the level (+0.012 macro-F1, 1.2 points of accuracy at 0°) rather than the
+invariance. It is also the model least affected by interpolation: the gap between interpolated and exact angles is
++0.32 points with augmentation and −0.07 points without, against +0.57 and −0.49 points for ResNet-50.
 
 ## Synthesis: what matters most?
 
@@ -185,7 +218,7 @@ Effects on test macro-F1 (unrotated test set, 3 seeds; significance from paired 
 
 | factor | Δ test macro-F1 | significant? |
 |---|---:|---|
-| (d) architecture: SmallCNN → ResNet-50, both from scratch (E2) | +0.036 | yes, p < 10⁻¹³ |
+| (d) architecture: SmallCNN → ResNet-50, both from scratch (E2) | +0.036 (per seed +0.022 / +0.085 / +0.002) | mean only: driven by SmallCNN seed 1, which stopped early; n.s. on seed 2 |
 | (e) ImageNet pretraining, ResNet-50 (scratch → fine-tuned, E2) | +0.012 | yes, p = 0.019 |
 | (e) ImageNet pretraining, ViT-S/16 (scratch → fine-tuned, E2) | about +0.38 | scratch arm unstable (E2 section) |
 | (a) rotation/flip augmentation, ViT-S/16 | +0.077 | yes, p < 10⁻⁴⁰ |
@@ -194,22 +227,24 @@ Effects on test macro-F1 (unrotated test set, 3 seeds; significance from paired 
 | (b) TTA-8 on rot/flip models (CNNs) | +0.009 to +0.013 | yes, p < 0.001 |
 | (b) TTA-8 on rot/flip ViT-S/16 | +0.005 | borderline |
 | (d) architecture among pretrained models (ResNet-50 → ConvNeXt-T / ViT-S) | +0.004 | no |
-| (c) equivariant architecture: SmallCNN → escnn D4 (similar size, both from scratch) | +0.042 | yes, p < 10⁻²³ |
+| (c) equivariant architecture: SmallCNN → escnn D4 (similar size, both from scratch) | +0.042 (per seed +0.021 / +0.084 / +0.022) | yes, on every seed (p ≤ 0.013); robust size ≈ +0.02 |
 | (c) escnn D4 (1.4 M, scratch) vs pretrained ResNet-50 (23.5 M) | −0.005 | no (p = 0.85) |
 | (a) rotation/flip augmentation, escnn D4 | +0.012 | yes, p < 0.001 |
+| (b) TTA-8 on escnn D4 | +0.000 | – (exact invariance by construction) |
 
 **Answer to RQ1.** Orientation matters, but mostly as a *training* issue. Rotation/flip augmentation is worth about
 three points of macro-F1 for CNNs and almost eight for the ViT, and TTA-8 adds about one more. For the CNNs, the two
 together (+0.040 to +0.042) are about ten times the difference between the three pretrained architectures, larger
-than the move from SmallCNN to ResNet-50 (+0.036), and more than three times what ImageNet pretraining adds to
+than the move from SmallCNN to ResNet-50 (+0.036 on average, but only +0.002 to +0.022 on the two SmallCNN seeds
+that trained fully), and more than three times what ImageNet pretraining adds to
 ResNet-50 (+0.012, E2). Only for the ViT does pretraining matter more (E2). The 8 lossless dihedral views already give the full benefit on unrotated images.
-Once augmentation is used, every model family is nearly rotation-invariant (accuracy varies by < 0.3 points over
-360°), and CNN and ViT perform the same. Without it, the ViT falls far behind. The architecture's inductive bias
+Once augmentation is used, every model family is nearly rotation-invariant (the std of the accuracy over 360° is below
+0.3 points, and no angle is more than 0.3 points worse than 0°), and CNN and ViT perform the same. Without it, the ViT falls far behind. The architecture's inductive bias
 therefore matters exactly when orientation is *not* handled in training. Building the symmetry into the architecture
 is the most parameter-efficient route: a D4-equivariant CNN with 1.4 M parameters and no pretraining matches
-pretrained ResNet-50, and it gains less than half as much from augmentation as the standard CNNs.
-
-<!-- TODO (#13): add escnn to the E1b paragraph (rotation sensitivity, 90° dip) once its TTA-8 and rotation sweeps are in. -->
+pretrained ResNet-50, and it gains less than half as much from augmentation as the standard CNNs. It is also the most
+rotation-invariant model even without augmentation (orientation sensitivity 0.11 points, against 0.52 to 0.66 for the
+unaugmented standard CNNs), so it needs augmentation only for accuracy, not for invariance.
 
 ## Reproduction
 

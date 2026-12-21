@@ -13,7 +13,10 @@ from galaxy.constants import CLASS_SHORT, FIGURES_DIR, RUNS_DIR, SPLIT_VERSION
 from galaxy.evaluation.metrics import row_normalize
 from galaxy.evaluation.results import load_evals
 
-DEFAULT_RUNS = ("model_family/resnet50", "model_family/small_cnn", "baselines_classical/xgboost_hog_color")
+DEFAULT_RUNS = (
+    "model_family/resnet50", "model_family/small_cnn",
+    "model_family/escnn_d4", "baselines_classical/xgboost_hog_color",
+)
 
 
 def main() -> None:

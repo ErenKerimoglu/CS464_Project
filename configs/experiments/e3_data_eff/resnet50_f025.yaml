@@ -1,0 +1,6 @@
+# E3 (#20): the tuned resnet50 recipe (#15) on 25 % of the training set. Epoch counts are x4 (see README.md here).
+defaults: [../model_family/resnet50.yaml]
+experiment: e3_data_eff
+run_name: resnet50_f025
+data: {fraction: 0.25}
+train: {max_epochs: 120, early_stopping_patience: 32, warmup_epochs: 4}

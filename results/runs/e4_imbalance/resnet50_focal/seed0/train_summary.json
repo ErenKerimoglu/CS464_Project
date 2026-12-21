@@ -1,0 +1,14 @@
+{
+  "best_epoch": 22,
+  "monitor": "val_macro_f1",
+  "best_value": 0.8686,
+  "epochs_trained": 30,
+  "max_epochs": 30,
+  "stopped_early": false,
+  "finished": true,
+  "train_time_s": 1590.0,
+  "peak_mem_gb": null,
+  "n_params": 23528522,
+  "device": "cuda",
+  "source": "Kaggle cs464-e4-imbalance v2 stdout (rounded)"
+}

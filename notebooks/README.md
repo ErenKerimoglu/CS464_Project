@@ -9,6 +9,7 @@ Notebooks are **thin wrappers**. Reusable logic goes into the `galaxy/` package,
 | `02_build_kaggle_dataset.ipynb` | #10 | Builds the team Kaggle dataset `galaxy10-decals-processed-v1` (run once) |
 | `kaggle_runner.ipynb` | #10 | Clone repo → install → attach data → run `scripts/*.py` on a Kaggle GPU → export results |
 | `kaggle_e1_session_{a,b,c}.ipynb` | #17, #23 | The Kaggle runner with the E1 sessions prefilled (`docs/E1_RUNBOOK.md`) |
+| `kaggle_e3.ipynb` | #20 | The Kaggle runner with the E3 data-efficiency runs prefilled (`PART` selects the models) |
 | `colab_runner.ipynb` | #10 | Same for Colab, with data and checkpoints on Google Drive (so `--resume` works across sessions) |
 
 **Running experiments:** see CONTRIBUTING → *Running experiments* and *Results workflow*. Both runners take a

@@ -14,7 +14,7 @@ the GPU quota across accounts (PROJECT_PLAN §7). Maintained by everyone, set up
 | baselines_classical | classical test rotation sweep; 24 angles for HOG-only XGBoost, 45° steps for morphology-based runs (#24) | 0 / 0,1,2 | Yunus | local Windows / CPU | done | no checkpoint (refit from `data/features` cache) | fcaa3db |
 | e3_data_eff | xgboost and svm_rbf, 10/25/50/100 % nested train fractions (#24) | 0,1,2 / 0 | Yunus | local Windows / CPU | done | no checkpoint (refit from `data/features` cache) | 1a44ee5 |
 | tuning | small_cnn, resnet50, vit_small, convnext_tiny: Optuna studies, 15 trials x 8 epochs on 50 % of the train split, val macro-F1 (#15) | 0 | Berkay | Kaggle / berkay | done | no checkpoints (trial runs are deleted); studies committed in `results/optuna/<model>.db` | 59d0eae |
-| model_family | small_cnn, resnet50, convnext_tiny, vit_small: tuned configs from #15, 100 % data, `rotflip` (#19) | 0, 1, 2 | Berkay | Kaggle / berkay | done (12/12) | Kaggle dataset `berkay63/galaxy10-checkpoints` (private, link sharing: https://kaggle.com/datasets/3a0247626bb97769dbd76303b722a60defad501c57c40db58b8ea02266885458 , open it while logged in to Kaggle, then add it as a notebook input): `model_family/<model>/seed<k>/best.pt` only (12 files, no `last.pt`). Attach it as input and set `GALAXY_CKPT_DIR=/kaggle/input/galaxy10-checkpoints` | cec6a24 |
+| model_family | small_cnn, resnet50, convnext_tiny, vit_small: tuned configs from #15, 100 % data, `rotflip` (#19) | 0, 1, 2 | Berkay | Kaggle / berkay | done (12/12) | Kaggle dataset `berkay63/galaxy10-checkpoints` (ask Berkay for access, then add it as a notebook input): `model_family/<model>/seed<k>/best.pt` only (12 files, no `last.pt`). Attach it as input and set `GALAXY_CKPT_DIR=/kaggle/input/galaxy10-checkpoints` | cec6a24 |
 | smoke | ResNet-50 weighted CE and escnn D4 width 32 (#18, #13; 1 epoch, 10% training data) | 0 | Eftelya | Ubuntu WSL / RTX 4060 Laptop | done | Separate WSL checkouts under `checkpoints/smoke/` | 85522ef / cebd709 |
 | e4_imbalance | resnet50_wce, resnet50_focal, resnet50_oversample (#18) | 0, 1, 2 | Eftelya | Kaggle / eftelyaa, T4 | done (9/9, evaluation and report recovered) | [Training notebook](https://www.kaggle.com/code/eftelyaa/cs464-e4-imbalance) v2, `checkpoints/e4_imbalance/`; [evaluation archive](https://www.kaggle.com/code/eftelyaa/cs464-e4-recovery) v3 | 7c4eea0 |
 | e2_transfer | resnet50_linear, vit_small_linear (20 ep), resnet50_scratch, vit_small_scratch (60 ep); full fine-tuning arm = `model_family` (#21) | 0, 1, 2 | Berkay | Kaggle / berkay | done (12/12) | Kaggle notebook Output `checkpoints/e2_transfer/<run_name>/seed<k>/` (not needed by other experiments) | be43348 |
@@ -22,6 +22,8 @@ the GPU quota across accounts (PROJECT_PLAN §7). Maintained by everyone, set up
 | tuning | escnn_d4, 12 Optuna trials, 15 epochs, 50% of training split (#13) | 0 | Eftelya | Kaggle / eftelyaa, T4 | done (4 complete, 8 pruned) | [Tuning notebook](https://www.kaggle.com/code/eftelyaa/cs464-escnn-d4-tuning) v1 | 5a968b7 |
 | model_family / e1_orientation | escnn_d4 with rotflip and escnn_d4_none (#13) | 0, 1, 2 | Eftelya | Kaggle / eftelyaa, T4 | done (6/6) | [Tuning notebook](https://www.kaggle.com/code/eftelyaa/cs464-escnn-d4-tuning) v1 for rotflip seed 0; [final notebook](https://www.kaggle.com/code/eftelyaa/cs464-escnn-d4-final) v1 for the other five | 5a968b7 |
 | debug | small_cnn (runner dry run, #10, example row) | 0 | Ege | Kaggle / egeural | planned | Kaggle output of `kaggle-runner` v1 → `checkpoints/debug/small_cnn/seed0/` | – |
+| e3_data_eff | small_cnn and resnet50 on 10/25/50 % of the training set, tuned configs, `rotflip` (#20) | 0, 1, 2 | Ege | Kaggle / egeural | not run (E3 skipped before the 22 Dec results freeze) | `notebooks/kaggle_e3.ipynb` (`PART = "cnn"`), Output `checkpoints/e3_data_eff/` | – |
+| e3_data_eff | escnn_d4 on 10/25/50 % of the training set (#20) | 0 | Ege | Kaggle / egeural | not run (E3 skipped before the 22 Dec results freeze) | `notebooks/kaggle_e3.ipynb` (`PART = "escnn"`), Output `checkpoints/e3_data_eff/` | – |
 | e1_orientation | evaluation only: TTA-8 + 24-angle sweep of the 12 model_family checkpoints, TTA-8 sweep (0–75°) of resnet50 (#17, #23; session A of `docs/E1_RUNBOOK.md`) | 0, 1, 2 | Eren | Kaggle / eren (notebook version 3) | results merged (#58) | no new checkpoints. Copy of the 12 model_family `best.pt` files, shared with the team: Kaggle dataset `erenkerimoglu/galaxy10-checkpoints-e1` (see *Shared checkpoints* below) | 3835b17 |
 | e1_orientation | resnet50_none, convnext_tiny_none: tuned configs from #15, 100 % data, `none` policy, + TTA-8 and sweeps (#17; session B) | 0, 1, 2 | Eren | Kaggle / eren | results merged (#59) | `best.pt`: Kaggle dataset `erenkerimoglu/galaxy10-checkpoints-e1-runs`, shared with the team (see *Shared checkpoints* below). `last.pt`: Eren's notebook E1 session B, Output | 61eb1ee |
 | e1_orientation | vit_small_none, resnet50_d4 + TTA-8 and sweeps (#17; session C, optional) | 0, 1, 2 | Eren | Kaggle / eren | results merged (#62) | `best.pt`: Kaggle dataset `erenkerimoglu/galaxy10-checkpoints-e1-runs`, shared with the team (see *Shared checkpoints* below). `last.pt`: Eren's notebook E1 session C, Output | 18a296d |
@@ -33,6 +35,16 @@ Status values: `planned` · `running` · `done` · `failed (reason)` · `results
   `checkpoints/` folder of its Output). Colab: `Drive/<DRIVE_DIR>/checkpoints/...` and whose Drive it is. Shared runs
   (#13, #19): the team checkpoint dataset.
 * **commit:** the short hash the runner prints (`running commit ...`). It is also stored in every `eval_*.json`.
+
+## E4 training logs
+
+The nine E4 run directories contain training logs and summaries recovered
+from the [original Kaggle training notebook's stdout](https://www.kaggle.com/code/eftelyaa/cs464-e4-imbalance).
+Epoch indices are zero-based, following the trainer's CSV format. Metrics,
+learning rates and durations retain the precision printed in stdout. Summary
+times are converted from rounded minutes to seconds. Peak GPU memory was
+unavailable. The original test accuracy and macro-F1 printed for each run
+match the committed E4 evaluations at stdout precision.
 
 ## Shared checkpoints (evaluation-only experiments: E5 #22, E6 #25, ...)
 

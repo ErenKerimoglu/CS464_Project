@@ -9,8 +9,8 @@ Outputs, written only once E1 results exist (a ``e1_orientation`` run, a TTA-8 e
 
 * ``results/tables/e1_table.{csv,md}``: rows = model, columns = {no aug., no aug. + TTA-8, rot/flip, rot/flip +
   TTA-8, D4}, test macro-F1 and accuracy (mean ± std over seeds), plus the augmentation and TTA effects.
-* ``results/tables/e1_rotation.{csv,md}``: per model/variant, accuracy at 0°, mean and worst-case accuracy over the
-  24 test angles and the orientation sensitivity (std over angles, in points).
+* ``results/tables/e1_rotation.{csv,md}``: per model/variant, number of tested angles, accuracy at 0°, mean and
+  worst-case accuracy over those angles and the orientation sensitivity (std over angles, in points).
 * ``results/figures/e1/accuracy_vs_angle.{pdf,png}``: the headline figure.
 
 TTA-8 averages over the dihedral group D4, so its predictions repeat exactly every 90° (asserted in
@@ -152,11 +152,34 @@ def tile_tta_period(table: pd.DataFrame) -> pd.DataFrame:
                                                           ignore_index=True)
 
 
+def _angle_pattern_std(evals: pd.DataFrame) -> pd.DataFrame:
+    """Per (experiment, run_name, tta, angle): std over seeds of each seed's accuracy change from its own 0°.
+    This is the uncertainty of the angle *pattern*, without the seed-to-seed differences in overall level."""
+    keys = ["experiment", "run_name", "tta", "angle"]
+    if evals.empty or "rotation_deg" not in evals:
+        return pd.DataFrame(columns=[*keys, "dacc_std"])
+    d = evals[evals["rotation_deg"].notna() & (evals["split"] == "test")].copy()
+    if "corruption" in d:
+        d = d[d["corruption"].isna()]
+    d["angle"] = d["rotation_deg"].astype(float) % 360
+    d["tta"] = d["tta"].fillna("none") if "tta" in d else "none"
+    at0 = d[d["angle"] == 0].set_index(["experiment", "run_name", "tta", "seed"])["accuracy"]
+    idx = pd.MultiIndex.from_frame(d[["experiment", "run_name", "tta", "seed"]])
+    d["dacc"] = d["accuracy"].to_numpy() - at0.reindex(idx).to_numpy()
+    return d.groupby(keys)["dacc"].std().fillna(0.0).rename("dacc_std").reset_index()
+
+
 def e1_sweep(df: pd.DataFrame) -> pd.DataFrame:
-    """Per-angle sweep table (mean ± std over seeds) of the final E1 experiments, TTA sweeps tiled to 360°."""
+    """Per-angle sweep table (mean ± std over seeds) of the final E1 experiments, TTA sweeps tiled to 360°.
+    ``dacc_std`` is the std over seeds of the change from each seed's own 0° (see :func:`_angle_pattern_std`)."""
     if df.empty or "experiment" not in df:
         return pd.DataFrame()
-    return tile_tta_period(sweep_table(df[df["experiment"].isin(E1_EXPERIMENTS)]))
+    e1 = df[df["experiment"].isin(E1_EXPERIMENTS)]
+    table = sweep_table(e1)
+    if table.empty:
+        return table
+    table = table.merge(_angle_pattern_std(e1), on=["experiment", "run_name", "tta", "angle"], how="left")
+    return tile_tta_period(table.fillna({"dacc_std": 0.0}))
 
 
 def e1_rotation_summary(sweep: pd.DataFrame) -> pd.DataFrame:
@@ -174,8 +197,13 @@ def e1_rotation_summary(sweep: pd.DataFrame) -> pd.DataFrame:
 def e1_rotation_markdown(summary: pd.DataFrame) -> str:
     from .aggregate import GENERATED, _md_table
 
+<<<<<<< HEAD
     rows = [[r.label, str(int(r.n_seeds)), f"{r.acc_at_0:.3f}", f"{r.acc_mean_over_angles:.3f}",
              str(int(r.n_angles)), f"{r.acc_worst:.3f} ({r.worst_angle:.0f}°)", f"{100 * r.drop_0_to_worst:.2f}",
+=======
+    rows = [[r.label, str(int(r.n_seeds)), str(int(r.n_angles)), f"{r.acc_at_0:.3f}", f"{r.acc_mean_over_angles:.3f}",
+             f"{r.acc_worst:.3f} ({r.worst_angle:.0f}°)", f"{100 * r.drop_0_to_worst:.2f}",
+>>>>>>> origin/main
              f"{100 * r.orientation_sensitivity:.2f}", f"{r.f1_mean_over_angles:.3f}"] for r in summary.itertuples()]
     headers = [
         "model (training policy)", "seeds", "acc at 0°", "mean acc over angles", "angles", "worst acc (angle)",
@@ -183,56 +211,128 @@ def e1_rotation_markdown(summary: pd.DataFrame) -> str:
     ]
     return "\n".join([
         "# E1b: accuracy under test-time rotation", "", GENERATED, "",
+<<<<<<< HEAD
         "Each test image is rotated and center-cropped. Deep models and HOG-only XGBoost use 24 angles "
         "(0°, 15°, …, 345°); classical models that use morphology use 8 angles at 45° increments to control "
         "feature-extraction cost. Accuracy is the mean over seeds at each angle. *Orientation sensitivity* = std of "
         "accuracy over each run's sampled angles (percentage points); lower is more rotation-invariant. TTA-8 sweeps "
         "are evaluated at 0-75° and repeated every 90°, which is exact for D4-averaged predictions.", "",
         _md_table(headers, rows), ""])
+=======
+        "Every test image is rotated (the full 256 px image, then center-cropped). The full sweep has 24 angles: 0°, "
+        "15°, …, 345°. Rows with 4 angles were tested only at 0°, 90°, 180° and 270°, where the rotation is exact, so "
+        "their mean, worst accuracy and sensitivity are not comparable with the 24-angle rows. Accuracy is the mean "
+        "over seeds at each angle. *Orientation sensitivity* = std of the accuracy over the tested angles (percentage "
+        "points); lower is more rotation-invariant. TTA-8 sweeps are evaluated at 0-75° and repeated every 90°, which "
+        "is exact for D4-averaged predictions.", "",
+        _md_table(["model (training policy)", "seeds", "angles", "acc at 0°", "mean acc over angles",
+                   "worst acc (angle)", "drop 0° → worst (pt)", "orientation sensitivity (pt)",
+                   "mean macro-F1 over angles"], rows), ""])
+
+
+FULL_SWEEP_MIN_ANGLES = 12   # fewer tested angles: drawn as markers only (no line between untested angles)
+_FAMILY_PANELS = ("resnet50", "convnext_tiny", "vit_small")
+_SCRATCH_PANEL = ("small_cnn", "escnn_d4", "escnn_c8")
+_VARIANT_LINESTYLE = {"rotflip": "-", "none": "--", "d4": "-."}
+_CLASSICAL_MARKERS = ("o", "s", "^", "v", "D", "P")
+
+
+def _headline_panels(sweep: pd.DataFrame) -> list[tuple[str, pd.DataFrame, str]]:
+    """``(title, curves, reference)`` per small multiple; ``reference`` is ``"family"`` (Δ vs the family's rot/flip
+    model at 0°) or ``"own"`` (Δ vs the curve's own 0°)."""
+    fam = sweep["family"]
+    no_tta = sweep["tta"] == "none"
+    panels = []
+    for m in _FAMILY_PANELS:
+        if (no_tta & (fam == m)).any():
+            panels.append((plotting.MODEL_LABELS[m], sweep[no_tta & (fam == m)], "family"))
+        if m == REFERENCE_MODEL and ((fam == m) & ~no_tta).any():
+            tta = sweep[(fam == m) & sweep["variant"].isin(["rotflip", "none"])]
+            panels.append((f"{plotting.MODEL_LABELS[m]}: test-time augmentation", tta, "family"))
+    scratch = sweep[no_tta & fam.isin(_SCRATCH_PANEL)]
+    if not scratch.empty:
+        names = [plotting.MODEL_LABELS[m] for m in _SCRATCH_PANEL if (scratch["family"] == m).any()]
+        panels.append((" and ".join(names), scratch, "family"))
+    classical = sweep[no_tta & fam.isin(plotting.CLASSICAL)]
+    if not classical.empty:
+        panels.append(("Classical models (Δ vs. own 0°)", classical, "own"))
+    return panels
+>>>>>>> origin/main
 
 
 def plot_accuracy_vs_angle(sweep: pd.DataFrame, path) -> list[Path]:
-    """Headline figure. Left: every model family (no TTA), solid = rot/flip training, dashed = no augmentation.
-    Right (when TTA sweeps exist): the reference model with and without TTA-8. Dotted verticals mark 90°
-    multiples, where rotations are exact (no interpolation)."""
+    """Headline figure: small multiples, one panel per model family (plus ResNet-50 with TTA-8 and the classical
+    models), all on one y-axis: the change in test accuracy (points) relative to the family's rot/flip model at 0°
+    (classical: relative to the model's own 0°). Within a panel the augmentation gap and the angle pattern stay
+    visible, while the differences between families (main table) do not stretch the axis. Colour = model family,
+    line style = training policy, hollow diamonds = TTA-8. Sweeps with fewer than ``FULL_SWEEP_MIN_ANGLES`` tested
+    angles are drawn as markers only. Dotted verticals mark 90° multiples, where rotations are exact."""
     import matplotlib
 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     plotting.set_style()
-    tta_ref = sweep[(sweep["tta"] != "none") & (sweep["run_name"].map(plotting.model_key) == REFERENCE_MODEL)]
-    panels = [("Every model family", sweep[sweep["tta"] == "none"])]
-    if not tta_ref.empty:
-        ref = sweep[sweep["run_name"].map(plotting.model_key) == REFERENCE_MODEL]
-        panels.append((f"{plotting.MODEL_LABELS[REFERENCE_MODEL]}: test-time augmentation", ref))
-    fig, axes = plt.subplots(1, len(panels), figsize=(6.4 * len(panels) * 0.8, 3.6), sharey=True, squeeze=False)
+    sweep = sweep.assign(family=sweep["run_name"].map(plotting.model_key),
+                         variant=[run_variant(e, r)[1] for e, r in zip(sweep["experiment"], sweep["run_name"],
+                                                                        strict=True)])
+    at0 = sweep[(sweep["angle"] == 0) & (sweep["tta"] == "none")]
+    family_ref = at0[at0["variant"] == "rotflip"].groupby("family")["acc_mean"].first()
+    panels = _headline_panels(sweep)
+    ncols = min(3, len(panels))
+    nrows = -(-len(panels) // ncols)
+    fig, axes = plt.subplots(nrows, ncols, figsize=(7.2, 3.1 * nrows), sharex=True, sharey=True, squeeze=False,
+                             layout="constrained")
     order = {m: i for i, m in enumerate(plotting.MODEL_ORDER)}
-    for ax, (title, data) in zip(axes[0], panels, strict=True):
+    for ax, (title, data, reference) in zip(axes.flat, panels, strict=False):
         groups = sorted(data.groupby(["experiment", "run_name", "tta"]),
-                        key=lambda kv: (order.get(plotting.model_key(kv[0][1]), 99), kv[0][2], kv[0][1]))
-        for (exp, run, tta), g in groups:
+                        key=lambda kv: (order.get(plotting.model_key(kv[0][1]), 99), kv[0][2] != "none", kv[0][1]))
+        has_tta = (data["tta"] != "none").any()
+        for i, ((exp, run, tta), g) in enumerate(groups):
             g = g.sort_values("angle")
+            own0 = g.loc[g["angle"] == 0, "acc_mean"]
+            if reference == "family" and g["family"].iloc[0] in family_ref.index:
+                ref = family_ref[g["family"].iloc[0]]
+            else:
+                ref = own0.iloc[0] if not own0.empty else g["acc_mean"].iloc[0]
             ang = np.append(g["angle"].to_numpy(), 360.0)              # close the periodic curve
-            mean = np.append(g["acc_mean"].to_numpy(), g["acc_mean"].iloc[0])
-            std = np.append(g["acc_std"].to_numpy(), g["acc_std"].iloc[0]) if (g["n_seeds"] > 1).any() else None
-            _, variant = run_variant(exp, run)
-            ls = plotting.VARIANTS.get(variant, ("", "-", ""))[1]
-            line = plotting.line_with_band(ax, ang, mean, std, color=plotting.model_color(run),
-                                           label=variant_label(exp, run, tta), linestyle=ls,
-                                           marker="D" if tta != "none" else "o")
-            line.set_markersize(3.5)
+            delta = 100 * (np.append(g["acc_mean"].to_numpy(), g["acc_mean"].iloc[0]) - ref)
+            band = g["dacc_std"] if "dacc_std" in g else g["acc_std"]
+            std = 100 * np.append(band.to_numpy(), band.iloc[0]) if (g["n_seeds"] > 1).any() else None
+            variant = g["variant"].iloc[0]
+            sparse = g["angle"].nunique() < FULL_SWEEP_MIN_ANGLES
+            if reference == "own":
+                label = variant_label(exp, run, tta) + (f" ({g['angle'].nunique()} angles)" if sparse else "")
+                marker, ls = _CLASSICAL_MARKERS[i % len(_CLASSICAL_MARKERS)], "-"
+            else:
+                label = variant_label(exp, run, tta)
+                if title == plotting.MODEL_LABELS.get(g["family"].iloc[0]) or "test-time" in title:
+                    label = label.split(" (", 1)[1].replace(")", "", 1) if " (" in label else label
+                marker, ls = ("D" if tta != "none" else "o"), _VARIANT_LINESTYLE.get(variant, "-")
+            acc0 = f"{own0.iloc[0]:.3f}" if not own0.empty else "–"
+            line = plotting.line_with_band(ax, ang, delta, None if sparse else std, color=plotting.model_color(run),
+                                           label=f"{label}: {acc0} at 0°", linestyle="none" if sparse else ls,
+                                           marker=marker)
+            line.set_markersize(4.5 if sparse else 2.8)
+            line.set_linewidth(1.4)
             if tta != "none":                       # TTA: hollow markers, heavier line
                 line.set_markerfacecolor(plotting.SURFACE)
-                line.set_linewidth(2.2)
-            elif ax is not axes[0][0]:              # TTA panel: the no-TTA curves are the faded reference
-                line.set_alpha(0.45)
+                line.set_markersize(3.5)
+                line.set_linewidth(1.9)
+            elif has_tta:                           # TTA panel: the no-TTA curves are the faded reference
+                line.set_alpha(0.4)
+        ax.axhline(0, color=plotting.AXIS, lw=0.8, zorder=1)
         for a in (90, 180, 270):
             ax.axvline(a, color=plotting.AXIS, ls=":", lw=0.8, zorder=1)
-        ax.set(xlim=(0, 360), xticks=range(0, 361, 45), xlabel="test rotation angle (°)")
-        ax.set_title(title, loc="left")
-        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2)
-    axes[0][0].set_ylabel("test accuracy (mean ± std over seeds)")
+        ax.set_title(title, loc="left", fontsize=8.5)
+        ax.legend(loc="upper left", bbox_to_anchor=(0.0, -0.1), fontsize=6.4, handlelength=2.4, frameon=False,
+                  borderaxespad=0.0)
+        ax.tick_params(labelsize=7.5, labelbottom=True)
+    for ax in axes.flat[len(panels):]:
+        ax.set_visible(False)
+    axes[0][0].set(xlim=(0, 360), xticks=range(0, 361, 90))
+    fig.supxlabel("test rotation angle (°); dotted lines: 90° multiples, where the rotation is exact", fontsize=8)
+    fig.supylabel("Δ test accuracy (points) vs. the family's rot/flip model at 0°", fontsize=8)
     return plotting.save_fig(fig, path)
 
 

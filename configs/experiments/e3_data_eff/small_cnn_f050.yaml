@@ -1,0 +1,6 @@
+# E3 (#20): the tuned small_cnn recipe (#15) on 50 % of the training set. Epoch counts are x2 (see README.md here).
+defaults: [../model_family/small_cnn.yaml]
+experiment: e3_data_eff
+run_name: small_cnn_f050
+data: {fraction: 0.50}
+train: {max_epochs: 120, early_stopping_patience: 16, warmup_epochs: 2}
