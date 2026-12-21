@@ -71,6 +71,18 @@ Use `notebooks/kaggle_e1_session_c.ipynb` (input: `galaxy10-decals-processed-v1`
 (the test of the interpolation explanation), then `vit_small_none`, 3 seeds each, followed by TTA-8 and the 24-angle
 sweep for both. About 2.5-3 h.
 
+## escnn D4 follow-up (#13)
+
+Use the [private Kaggle evaluation notebook](https://www.kaggle.com/code/eftelyaa/cs464-escnn-e1-evaluation).
+Its inputs are the shared processed DECaLS dataset and the two D4 checkpoint notebooks listed in
+`RUNS.md`. It verifies the dataset against the repository split and evaluates the six existing
+checkpoints (three seeds each for `rotflip` and `none`) with TTA-8 and at 24 angles from 0° to 345°.
+
+Download `escnn_e1_results.zip` and extract it at the repository root. Verify that all six runs have
+`test_tta8` and all 24 angle evaluations. Compare `test_rot000` with the original `test` for each seed
+and report the TTA-8 delta. Then run `python scripts/aggregate_results.py` to regenerate the summary
+and headline figure, and `python scripts/aggregate_results.py --check` to validate the artifacts.
+
 ## After each session
 
 1. Download `results_export.zip` from the version's **Output**. Unzip it over the repo root on a branch, and run

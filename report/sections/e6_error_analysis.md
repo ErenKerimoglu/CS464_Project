@@ -39,4 +39,8 @@ possible label errors would require independent verification.
 [Review annotations](../../results/tables/e6_confident_error_review.csv) ·
 [Image grid](../../results/figures/e6/confident_errors.png)
 
+The proposal planned Grad-CAM and t-SNE, which the team made optional under
+the [agreed scope](../../docs/TA_FEEDBACK.md), so this analysis uses confusion
+matrices and the manually reviewed errors.
+
 Regenerate the figure with `python scripts/plot_error_analysis.py`.
