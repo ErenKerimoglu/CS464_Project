@@ -11,6 +11,7 @@ Outputs (``results/tables``):
   run with val macro-F1 (the selection metric), test accuracy / macro-F1 / balanced accuracy, parameters, train time
   and per-class test recall, sorted by **val** macro-F1, plus a bar chart of test macro-F1.
 * the E1 orientation tables and headline figure (``e1_table``, ``e1_rotation``; see :mod:`.orientation`).
+* the E3 learning curves (``e3_learning_curves``; see :mod:`.data_efficiency`).
 """
 from __future__ import annotations
 
@@ -312,4 +313,7 @@ def write_all(df: pd.DataFrame, tables_dir: Path, figures_dir: Path | None = Non
     from .orientation import write_e1  # E1 synthesis tables + headline figure (#17, #23)
 
     written += write_e1(agg, df, tables_dir, figures_dir)
+    from .data_efficiency import write_e3  # E3 learning curves (#20)
+
+    written += write_e3(agg, tables_dir, figures_dir)
     return written, warnings
