@@ -2,7 +2,7 @@
 
 Seven slides, about 5 minutes. Every number comes from `results/tables/` (main_table, e1_table, e1_rotation) and
 `report/sections/dataset.md`. Figures are taken from `results/figures/` as they are, not redrawn.
-Placeholders marked **[pending]** wait for the results freeze (Tue 22 Dec, 23:59).
+All placeholders are filled; the classical sweeps (#24, #89) came in before the results freeze.
 
 ---
 
@@ -70,7 +70,9 @@ Table (test macro-F1, mean of 3 seeds, from `results/tables/e1_table.md`):
   off-grid angles (0.870 → 0.852 at 30°). Part of what a rotation sweep measures is interpolation, not orientation.
 - The equivariant CNN is the most invariant model: 0.16 points with augmentation, and still 0.11 points without it
   (the standard CNNs without augmentation: 0.52-0.66). It needs augmentation for accuracy, not for invariance.
-- [pending] the classical 24-angle sweeps (#24).
+- Classical models (bottom-right panel; morphology-based models at 8 angles, HOG-only XGBoost at 24): orientation
+  sensitivity 0.40-0.79 points, about the same as the unaugmented deep models. Their problem is accuracy, not
+  orientation: the best, full-feature XGBoost, never exceeds 0.705 at any angle.
 
 ## 7. Take-aways for RQ1
 
