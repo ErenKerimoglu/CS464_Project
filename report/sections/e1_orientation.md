@@ -1,11 +1,7 @@
 <!-- Draft (#17, #23, owner: Eren). Every number must come from results/tables/{e1_table,e1_rotation}.md and
      `scripts/aggregate_results.py --compare`; regenerate with `python scripts/aggregate_results.py`.
-<<<<<<< HEAD
-     Sessions A, B and C and the escnn runs (#65) are in. The escnn TTA-8/rotation sweeps (#13) are still pending. -->
-=======
-     Sessions A, B and C, the escnn runs (#65) and their TTA-8/rotation sweeps (#79) are in. TODO markers wait for
-     the classical sweeps (#24). -->
->>>>>>> origin/main
+     Sessions A, B and C, the escnn runs (#65), their TTA-8/rotation sweeps (#79) and the classical sweeps (#24, #89)
+     are in. -->
 
 # E1: Does orientation matter?
 
@@ -91,7 +87,7 @@ ResNet-50, the augmentation effect may therefore be slightly overestimated.
 model family. The y-axis is the difference in points from the family's rot/flip model at 0°, so the gap to the
 no-augmentation curve is the augmentation effect, and the shape of each curve is its orientation sensitivity. Classical
 models, which have one variant each, are shown relative to their own 0°. Bands are ±1 std over seeds of each seed's
-change from its own 0°. Sweeps tested at only 4 angles are drawn as markers. Dotted lines mark 90° multiples, where
+change from its own 0°. Sweeps with fewer than 24 angles (the 8-angle classical sweeps) are drawn as markers. Dotted lines mark 90° multiples, where
 the rotation needs no interpolation.*
 
 **Models trained with rotation augmentation are almost perfectly rotation-invariant**
@@ -112,9 +108,9 @@ models. No angle is
 worse than 0° by more than 0.3 points. The CNN and the ViT behave the same way, so with augmentation the missing
 convolutional prior does not show up as orientation sensitivity.
 
-<<<<<<< HEAD
-**Classical baselines are included in the same rotation comparison.** HOG-only XGBoost and the deep models use all 24
-angles; models using morphology use the 8-angle, 45°-increment fallback because feature extraction is expensive.
+**Classical baselines are about as orientation-stable as the unaugmented deep models.** HOG-only XGBoost was swept
+over the same 24 angles. Feature extraction for the morphology-based models is too slow on our CPU for the full grid,
+so they were tested at 8 angles (0°, 45°, …, 315°); their mean and worst-case values come from this coarser grid.
 
 | classical model | angles | acc at 0° | mean acc | worst acc (angle) | orientation sensitivity |
 |---|---:|---:|---:|---:|---:|
@@ -124,17 +120,19 @@ angles; models using morphology use the 8-angle, 45°-increment fallback because
 | XGBoost, morphology only | 8 | 0.575 | 0.569 | 0.562 (225°) | 0.40 pt |
 | XGBoost, HOG only | 24 | 0.566 | 0.554 | 0.540 (75°) | 0.63 pt |
 
-The full-feature XGBoost is the strongest classical baseline and is close to its clean accuracy across the sampled
-angles. These classical means use a coarser angle grid for morphology-based models than the deep-model means, so
-compare their worst-case and average values with that sampling difference in mind. The per-angle results and the
-combined headline plot are in `results/tables/e1_rotation.md` and `results/figures/e1/accuracy_vs_angle.pdf`.
+The SVM and Logistic Regression rows have one seed, the XGBoost rows three. All classical models lose between 1.0 and
+2.6 points from 0° to their worst angle, and their sensitivity (0.40 to 0.79 points) lies in the range of the
+unaugmented standard deep models (0.37 to 0.66 points) and above every rot/flip-augmented model (at most 0.29
+points). HOG-only
+XGBoost, whose gradient-orientation histograms change with rotation, has the largest drop (2.6 points, worst at 75°).
+Morphology-only XGBoost, built from rotation-invariant statistics, is the most stable classical model, but it still
+varies by 0.40 points: the rotated images are interpolated, and the segmentation is recomputed on each of them. Orientation is
+therefore not what separates the classical models from the deep ones: even the best of them, full-feature XGBoost,
+never exceeds 0.705 at any tested angle, more than 0.10 below the worst angle of the weakest deep model
+(unaugmented ViT-S/16, 0.808).
 
-**An interpolation effect, not an orientation effect.** The small variation that remains is systematic. Every model
-is about 0.5 points *less* accurate at the four exact angles (0°, 90°, 180°, 270°) than at the 20 interpolated ones
-=======
 **An interpolation effect, not an orientation effect.** The small variation that remains is systematic. Every
 standard model is about 0.5 points *less* accurate at the four exact angles (0°, 90°, 180°, 270°) than at the 20 interpolated ones
->>>>>>> origin/main
 (ResNet-50 0.869 vs 0.874; ConvNeXt-T 0.874 vs 0.879; ViT-S 0.871 vs 0.876; SmallCNN 0.832 vs 0.837). The `rotflip`
 policy draws training angles from U[0°, 360°) and rotates bilinearly. Almost every training image is therefore
 slightly smoothed by interpolation, whereas test images at multiples of 90° are not. The models are thus tuned to
