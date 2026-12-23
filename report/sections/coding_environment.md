@@ -39,7 +39,7 @@ training speed.
 
 All code, configurations and results are in one GitHub repository
 (https://github.com/ErenKerimoglu/CS464_Project). Work was planned as GitHub issues, and changes were merged through pull
-requests, most of them reviewed by another member. Each pull request runs continuous integration (GitHub Actions): ruff, more
+requests, some of them reviewed by another member. Each pull request runs continuous integration (GitHub Actions): ruff, more
 than 230 tests on synthetic data, and a check that every result file follows the shared format.
 
 Training ran in Kaggle and Colab notebooks that clone the repository at a given commit, install the package and run

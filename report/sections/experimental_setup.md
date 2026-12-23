@@ -83,8 +83,8 @@ confusion matrices.
 
 Two evaluations target orientation. **TTA-8** averages the predicted probabilities over the eight exact rotations and
 flips of the input. The **rotation sweep** measures accuracy with the test images rotated by 0°, 15°, …, 345°. For the
-classical models that use morphology features, the sweep covers only 0°, 90°, 180° and 270°, because extracting these
-features is slow.
+classical models that use morphology features, the sweep covers only eight angles (0°, 45°, …, 315°), because extracting
+these features is slow.
 
 ## Statistical significance
 
