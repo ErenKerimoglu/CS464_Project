@@ -11,9 +11,9 @@ with the same input geometry (rotate in 256 px, centre-crop 180 px, resize) and 
 | model | pretraining | input | params | notes |
 |---|---|---|---:|---|
 | SmallCNN | none (scratch) | 128 px | 1.2 M | 4 conv blocks, our reference for "no pretraining" |
-| ResNet-50 | ImageNet | 224 px | 23.5 M | convolutional, local inductive bias |
-| ConvNeXt-T | ImageNet | 224 px | 27.8 M | modernised CNN (large kernels, LayerNorm), stochastic depth |
-| ViT-S/16 | ImageNet | 224 px | 21.7 M | global self-attention, almost no spatial prior |
+| ResNet-50 | ImageNet-1k | 224 px | 23.5 M | convolutional, local inductive bias |
+| ConvNeXt-T | ImageNet-1k | 224 px | 27.8 M | modernised CNN (large kernels, LayerNorm), stochastic depth |
+| ViT-S/16 | ImageNet-21k, then 1k | 224 px | 21.7 M | global self-attention, almost no spatial prior |
 | Equivariant CNN (D4) | none (scratch) | 129 px | 1.4 M | steerable CNN, built-in rotation and flip symmetry (see the equivariance section) |
 
 The pretrained backbones are fully fine-tuned with our per-band input statistics (not ImageNet mean/std). The first four
@@ -37,6 +37,53 @@ early, only three or four configurations per model ran to completion.
 | ConvNeXt-T | 0.849 | 0.870 | 3 / 12 |
 
 The final runs train each tuned configuration for the full schedule on 100 % of the training data with seeds 0, 1 and 2.
+
+## How the models work
+
+**SmallCNN** is our own baseline. It has four blocks, each made of two 3×3 convolutions (with batch normalisation and
+ReLU) followed by 2×2 max-pooling; the number of channels grows from 32 to 64, 128 and 256. A convolution applies the
+same small filter at every position, so early layers respond to edges and blobs and later layers, which see a larger
+part of the image, respond to shapes such as bars or arms. Global average pooling then turns each of the 256 feature
+maps into one number, and a linear layer with dropout 0.3 predicts the class. With 1.2 M parameters it is small enough
+to train from scratch on about 12 k images.
+
+**ResNet-50** (He et al. 2016) is a 50-layer CNN built from *residual blocks*. Each block computes a correction F(x)
+with 1×1, 3×3 and 1×1 convolutions and outputs x + F(x). The skip connection lets the signal and the gradient pass
+straight through a block, which is what makes such a deep network trainable. The network halves the resolution in
+stages and pools the last feature maps into a 2,048-dimensional vector. It suits our data because its local filters
+match the structure of images, and its ImageNet features only need to be adapted to galaxies; it also trains
+reasonably well without them (0.845, E2).
+
+**ConvNeXt-T** (Liu et al. 2022) is a CNN redesigned with ideas from transformers. It first cuts the image into
+non-overlapping 4×4 patches. Each residual block then applies a 7×7 *depthwise* convolution (one filter per channel,
+which mixes information over space), layer normalisation, and two 1×1 layers with a GELU activation that expand the
+channels four times and reduce them again (which mixes information between channels). The larger filters give each
+layer a wider view, useful for extended structures such as spiral arms, while the network keeps the locality of a CNN.
+
+**ViT-S/16** (Dosovitskiy et al. 2021) has no convolutional hierarchy. It cuts the 224×224 image into 196 patches of
+16×16 pixels, maps each to a 384-dimensional vector, adds a position embedding and a class token, and passes the
+sequence through 12 transformer blocks. In each block, *self-attention* lets every patch weigh information from every
+other patch, so distant parts of a galaxy can interact from the first layer; a small two-layer network then processes
+each patch on its own. The class token is used for the prediction. Because the model does not assume that nearby pixels
+belong together, it has to learn this from data, and 12 k images are too few for that: it needs pretraining (E2). Our
+ViT weights were pretrained on the larger ImageNet-21k set before fine-tuning on ImageNet-1k, unlike the two
+pretrained CNNs.
+
+The equivariant CNN is described in the equivariance section.
+
+## What the hyperparameters do
+
+| hyperparameter | what it does | value used |
+|---|---|---|
+| learning rate | Size of the AdamW updates. Too large destroys the pretrained features or makes training unstable; too small and the model does not adapt within the schedule. | ResNet-50 1e-4; ConvNeXt-T and ViT-S 2e-4; SmallCNN (from scratch) 6.5e-4 |
+| weight decay | Shrinks the weights at every step, which limits overfitting. | ResNet-50 0.05; ConvNeXt-T and ViT-S 0.0075; SmallCNN 0.027 |
+| label smoothing | Moves a little of the target probability to the other classes, so the model is not pushed to be fully certain. This is reasonable for labels taken from volunteer votes. | 0.1; the SmallCNN study chose 0 |
+| drop path | Skips whole residual branches at random during training (stochastic depth), which regularises deep networks. | ConvNeXt-T and ViT-S 0.077; ResNet-50 none |
+
+The learning rate had the clearest effect in the search. For ResNet-50, the four completed trials used rates between
+7e-5 and 1.25e-4 and reached 0.843 to 0.851; trials with rates below 2e-5 or above 8e-4 were stopped early by the pruner
+at 0.50 to 0.62. These stopped scores come from partial training, so they show a slow or unstable start rather than a
+final result. The search was too small to separate the effects of weight decay and label smoothing.
 
 ## Results
 
@@ -101,7 +148,7 @@ Convolutions bake in locality and translation equivariance, whereas a ViT has to
 about 12 k training images one might expect the CNNs to win. We do not see that: ViT-S/16 matches ConvNeXt-T and
 ResNet-50, with a small deficit in validation macro-F1 (0.864 vs 0.873) that disappears on the test set. Two caveats
 limit what we can conclude. (i) The ViT is ImageNet-pretrained, so most of the spatial prior it lacks architecturally
-is supplied by pretraining; trained from scratch it falls far behind (0.478, E2), unlike ResNet-50 (0.845). (ii) Our tuning budget was
+is supplied by pretraining (on ImageNet-21k, more data than the CNN weights saw); trained from scratch it falls far behind (0.478, E2), unlike ResNet-50 (0.845). (ii) Our tuning budget was
 small (3 to 4 completed trials per model), and three seeds give a standard deviation of 0.003 to 0.007, which is of the
 same order as all differences between the three pretrained models. We therefore read the result as "once pretrained, the choice
 between these three architectures makes no detectable difference here", not as evidence about CNN versus transformer
