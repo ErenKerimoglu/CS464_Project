@@ -148,6 +148,7 @@ esc_how = edit(esc_how, ("Both architectures are trained from scratch.", "The D4
 
 setup = load(
     "experimental_setup",
+    ("The goal of each experiment is:", "<<goals>> gives the goal of each experiment.\n\n@T goals | The experiments and their goals."),
     ("All deep models are trained with AdamW and", "All deep models are trained with AdamW (Loshchilov & Hutter 2019) and"),
     ("with Optuna's TPE sampler.", "with the TPE sampler of Optuna (Akiba et al. 2019)."),
     ("| model | initial weights |", "@T recipe | Final training settings of the deep models.\n\n| model | initial weights |"),

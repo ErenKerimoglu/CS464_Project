@@ -7,8 +7,8 @@
 **Answer to the research question.** Orientation matters, but mainly as a question of how a model is trained, not of
 which model is chosen. Rotation and flip augmentation improves test macro-F1 by 0.029 (ResNet-50), 0.033
 (ConvNeXt-T) and 0.077 (ViT-S/16), and test-time averaging over the eight dihedral views adds about 0.01 more for the
-CNNs. These gains are several times larger than the differences between the three pretrained architectures (at most
-0.004, not significant) and larger than what ImageNet pretraining adds to ResNet-50 (0.012). Once augmentation is
+CNNs. Both gains are larger than the differences between the three pretrained architectures (at most
+0.004, not significant), and augmentation also adds more than ImageNet pretraining does for ResNet-50 (0.012). Once augmentation is
 used, every deep model is nearly rotation-invariant: the standard deviation of its accuracy over a full turn stays
 below 0.3 points. Building the symmetry into the architecture is the most parameter-efficient option. The
 D4-equivariant CNN, with 1.4 million parameters and no pretraining, is level with pretrained ResNet-50 (0.852 vs
@@ -16,7 +16,7 @@ D4-equivariant CNN, with 1.4 million parameters and no pretraining, is level wit
 
 **What we learned about the methods.**
 
-* *Augmentation and test-time augmentation* are cheap and always helped. About half of the augmentation gain for the
+* *Augmentation and test-time augmentation* are cheap and helped every standard network we tested. About half of the augmentation gain for the
   CNNs appears on unrotated test images, so augmentation acts partly as a regulariser and partly as a source of
   invariance. For the ViT, almost all of the gain is regularisation.
 * *Equivariant networks* deliver the invariance they promise. Test-time averaging changes nothing for them, because

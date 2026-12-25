@@ -51,7 +51,7 @@ only for the classical models. The rest of these two questions remains future wo
   are about 0.5 points worse at exact multiples of 90°, where test images are not interpolated, and models trained
   without interpolation show the opposite pattern.
 * **Learned features beat hand-crafted ones by a wide margin.** The best classical model (XGBoost, 0.652) is more than
-  0.15 below every pretrained network. Class-imbalance methods (weighted loss, focal loss, oversampling) raise the
+  0.2 below every pretrained network. Class-imbalance methods (weighted loss, focal loss, oversampling) raise the
   recall of some rare classes but do not improve macro-F1 (E4).
 
 **Organization.** Section 1.1 reviews related work. Section 2 describes the dataset, its analysis and the
