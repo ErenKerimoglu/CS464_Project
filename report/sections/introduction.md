@@ -1,6 +1,6 @@
 <!-- Draft (#27, owner: Eren). Every number comes from results/tables/{main_table,e1_table,e1_rotation,
      e2_transfer_summary,e4_imbalance_summary}.md or `scripts/aggregate_results.py --compare`, as quoted in the
-     experiment sections. TODO markers wait for E3 (#20) and E5 (#22). -->
+     experiment sections. -->
 
 # Introduction
 
@@ -32,8 +32,8 @@ intervals and McNemar tests. Our main research question is:
 Three secondary questions use the same protocol: whether ImageNet pretraining helps on astronomical images (RQ2, E2),
 how rare and visually similar classes affect the models (RQ4, E4), and which errors the models make (RQ6, E6). Our
 proposal also listed data efficiency (RQ3) and robustness to the conditions of weaker telescopes (RQ5). Following the
-feedback on the proposal, we focused on the orientation study and two additional experiments, so these two questions
-remain future work (Section 7).
+feedback on the proposal, we focused on the orientation study and two additional experiments. We measured data efficiency
+only for the classical models. The rest of these two questions remains future work (Section 7).
 
 **Findings.** Test macro-F1 is used throughout, because the classes are imbalanced.
 
@@ -51,15 +51,12 @@ remain future work (Section 7).
   are about 0.5 points worse at exact multiples of 90°, where test images are not interpolated, and models trained
   without interpolation show the opposite pattern.
 * **Learned features beat hand-crafted ones by a wide margin.** The best classical model (XGBoost, 0.652) is more than
-  0.15 below every pretrained network. Class-imbalance methods (weighted loss, focal loss, oversampling) raise the
+  0.2 below every pretrained network. Class-imbalance methods (weighted loss, focal loss, oversampling) raise the
   recall of some rare classes but do not improve macro-F1 (E4).
-
-<!-- If E3 (#20) or E5 (#22) results are merged before the results freeze (22 Dec), revise the RQ paragraph and add
-     one finding each. -->
 
 **Organization.** Section 1.1 reviews related work. Section 2 describes the dataset, its analysis and the
 preprocessing, and Section 3 the coding environment. Section 4 explains the trained models and Section 5 the
-experimental setup. Section 6 presents and discusses the results, with the orientation study (E1) first. Section 7
+experimental setup. Section 6 presents and discusses the results. Section 7
 concludes, with the limitations and future directions, and Section 8 gives the workload distribution.
 
 <!-- Section numbers follow the course's report outline (report/README.md). -->

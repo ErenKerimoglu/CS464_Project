@@ -9,6 +9,17 @@ All experiments share one protocol, so that two runs differ only in the factor u
 frozen split (12,332 training, 2,643 validation and 2,643 test galaxies), the same 180-pixel central crop and the same
 evaluation code. Each result file stores its full configuration.
 
+The goal of each experiment is:
+
+| experiment | question | what is compared |
+|---|---|---|
+| Model families | How much does the choice of model matter? | three classical models and five deep models, all tuned |
+| E1: orientation (main experiment) | How much does each way of handling rotation help, and how stable are the models when the test images are rotated? | training augmentation, test-time augmentation and the equivariant CNN |
+| Classical models | Which features carry the signal, and how much training data is needed? | HOG, colour, morphology and all features; 10 %, 25 %, 50 % and 100 % of the training set |
+| E2: transfer learning | Does ImageNet pretraining help on galaxy images? | training from scratch, a linear probe and full fine-tuning, for ResNet-50 and ViT-S/16 |
+| E4: class imbalance | Do the usual remedies help the rare classes? | plain cross-entropy, weighted cross-entropy, weighted focal loss and oversampling, for ResNet-50 |
+| E6: error analysis | Which classes are confused, and why? | confusion matrices of four models; the 20 most confident errors of ResNet-50 |
+
 ## Training recipe
 
 All deep models are trained with AdamW and cross-entropy loss. The learning rate rises linearly during the first epoch

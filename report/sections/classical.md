@@ -19,6 +19,55 @@ sensitivity.
 For data efficiency, tuned XGBoost and SVM models use the same nested training subsets at 10%, 25%, 50%, and 100%.
 XGBoost is repeated across seeds 0–2; SVM uses seed 0.
 
+## Features
+
+All features are computed on the central 180-pixel crop, the same region the deep models see.
+
+* **HOG** (histograms of oriented gradients, 1,764 values) describes local shape. The three bands are averaged, the image
+  is resized to 128 × 128 pixels, and the edge directions in each 16-pixel cell are counted in 9 bins, with contrast
+  normalisation over blocks of 2 × 2 cells. Spiral arms, bars and thin discs leave different edge patterns. HOG
+  changes when the image is rotated.
+* **Colour** (106 values) consists of a 32-bin histogram of each band inside a circle of radius 40 pixels, and the mean,
+  standard deviation and three percentiles of g−r and r−z. Smooth galaxies tend to be redder than star-forming spirals.
+* **Morphology** (12 statistics from statmorph and a failure flag) is measured on the r band after subtracting the
+  background and segmenting the central galaxy. It includes concentration, asymmetry, smoothness, Gini and M20, which
+  astronomers designed to separate smooth, spiral and disturbed galaxies. These statistics hardly depend on orientation.
+
+HOG is standardised and reduced by PCA to 490 components, which keep 95 % of its variance. Missing morphology values are
+replaced by the training median, and all features are standardised. Every step is fitted on the training set only.
+
+## How the models work
+
+**Logistic Regression** computes one weighted sum of the features per class and turns the ten sums into probabilities with
+the softmax function. Its class boundaries are linear, so it is a simple reference: whatever the other models gain over it
+comes from non-linear combinations of the same features.
+
+**RBF SVM** looks for the boundary with the largest margin between two classes. The radial basis function (RBF) kernel
+measures how close two galaxies are in feature space, which allows curved boundaries. Ten classes are handled by
+combining the binary classifiers of all class pairs. It suits medium-sized data sets with standardised features, like ours.
+
+**XGBoost** (Chen & Guestrin 2016) adds up many small decision trees, each trained to correct the errors of the trees before it. A
+tree splits on one feature at a time, so the model can combine very different features, for example "high asymmetry and
+blue colour", and can ignore uninformative ones. This suits our mix of HOG, colour and morphology features.
+
+## What the hyperparameters do
+
+Each model was tuned with 50 Optuna trials on validation macro-F1.
+
+| model | hyperparameter | what it does | tuned value |
+|---|---|---|---|
+| Logistic Regression | C | Inverse strength of the L2 penalty on the weights. A small value gives a simpler model. | 0.013 |
+| RBF SVM | C | Penalty for training errors. A large value fits the training set more closely. | 7.9 |
+| RBF SVM | γ | Width of the kernel. A large value makes each training galaxy matter only very close to itself. | 0.00030 |
+| XGBoost | learning rate, number of trees | Weight of each new tree, and the maximum number of trees. A small rate needs more trees but usually generalises better. | 0.023, at most 674 |
+| XGBoost | tree depth, minimum child weight | Limit how complex a single tree can become. | 5, 5.9 |
+| XGBoost | row and feature sampling | Share of galaxies and features that each tree sees, which makes the trees more different. | 0.79, 0.75 |
+| XGBoost | λ | L2 penalty on the leaf values. | 0.0014 |
+
+XGBoost also stops adding trees when the validation loss has not improved for 50 rounds. Logistic Regression and the SVM
+could also weight the classes by inverse frequency, but the search preferred equal weights for both. The strong penalty chosen for
+Logistic Regression suggests that it would otherwise overfit the roughly 600 inputs.
+
 ## Feature-group baseline (#14)
 
 XGBoost's three-seed test macro-F1 is highest with all feature groups. Among the individual groups, morphology

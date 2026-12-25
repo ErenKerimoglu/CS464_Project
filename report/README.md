@@ -22,14 +22,17 @@ each part to our section drafts in `sections/` and to their owners (issue #27). 
 | – | Abstract | `abstract.md` | Eren |
 | 1 | **Introduction**: objectives and the problem. Related work is a subsection. | `introduction.md`, `related_work.md` | Eren |
 | 2 | **Dataset**: 2.1 dataset analysis (structure, image size, classes, class balance); 2.2 preprocessing (split, preprocessing steps, key insights) | `dataset.md` | Eren |
-| 3 | **Coding environment**: tools, libraries, repositories, hardware | `coding_environment.md` (to write) | Ege |
+| 3 | **Coding environment**: tools, libraries, repositories, hardware | `coding_environment.md` | Ege |
 | 4 | **Details of the trained models**: how each model works, why it suits the data, effect of its hyperparameters | classical: `classical.md` (method part); deep families: `model_family.md` (setup part); equivariant CNN: `escnn.md` | Yunus, Berkay, Eftelya |
 | 5 | **Experimental setup**: training setups and the goal of each experiment | `experimental_setup.md` (#73) | Ege |
 | 6 | **Results & discussion** | main table: `model_family.md` (results part); E1 orientation: `e1_orientation.md`; classical results: `classical.md`; E2: `e2_transfer.md`; E4: `e4_imbalance.md`; E6: `e6_error_analysis.md` | Berkay, Eren, Yunus, Berkay, Eftelya, Eftelya |
-| 7 | **Conclusions**: the answer to the research question, what we learned about the methods, future directions | `conclusion.md`; limitations and future work (Section 7.1): `limitations.md` (to write) | Eren; Berkay |
+| 7 | **Conclusions**: the answer to the research question, what we learned about the methods, future directions | `conclusion.md`; limitations and future work (Section 7.1): `limitations.md` | Eren; Berkay |
 | 8 | **Workload distribution**: each member's contributions | `final/<name>_contribution.md`, one per member | everyone |
 | 9 | Appendix (optional): extra results and method details, e.g. per-seed tables, tuning details, the SDSS audit | `sdss.md` and extracts from the sections | Eren (assembly) |
 | 10 | **References**: one merged list | collected from the sections | Eren (assembly) |
+
+`python report/final_report/build_report.py` assembles the sections into
+[`final/CS464_Group10_Final_Report.pdf`](final/CS464_Group10_Final_Report.pdf).
 
 Rules for every section:
 

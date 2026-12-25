@@ -46,5 +46,5 @@ Training ran in Kaggle and Colab notebooks that clone the repository at a given 
 the scripts. Each run saves its metrics, configuration and per-galaxy predictions in a small folder, which is committed
 to the repository. Model checkpoints are not committed. Those needed for later evaluations were shared
 as private Kaggle datasets. One command
-(`python scripts/aggregate_results.py`) regenerates every result table and figure in this report from the committed
+(`python scripts/aggregate_results.py`) regenerates the result tables and the main figures from the committed
 files.
