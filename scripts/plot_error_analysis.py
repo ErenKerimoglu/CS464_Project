@@ -15,7 +15,7 @@ from galaxy.evaluation.results import load_evals
 
 DEFAULT_RUNS = (
     "model_family/resnet50", "model_family/small_cnn",
-    "model_family/escnn_d4", "baselines_classical/xgboost_hog_color",
+    "model_family/escnn_d4", "baselines_classical/xgboost",
 )
 
 
@@ -24,6 +24,7 @@ def main() -> None:
     parser.add_argument("--runs", nargs="+", default=DEFAULT_RUNS, metavar="EXPERIMENT/RUN")
     parser.add_argument("--root", type=Path, default=RUNS_DIR)
     parser.add_argument("--figure", type=Path, default=FIGURES_DIR / "e6" / "test_confusion")
+    parser.add_argument("--columns", type=int, help="Panels per row (default: all in one row)")
     args = parser.parse_args()
 
     panels = []
@@ -39,8 +40,13 @@ def main() -> None:
         panels.append((model_label(Path(run).name), len(results), matrix))
 
     set_style()
-    fig = Figure(figsize=(4.4 * len(panels) + 0.5, 4.5), layout="constrained")
-    axes = fig.subplots(1, len(panels), squeeze=False)[0]
+    columns = min(args.columns or len(panels), len(panels))
+    rows = -(-len(panels) // columns)
+    fig = Figure(figsize=(4.4 * columns + 0.5, 4.5 * rows), layout="constrained")
+    axes = fig.subplots(rows, columns, squeeze=False).ravel()
+    for ax in axes[len(panels):]:
+        ax.set_axis_off()
+    axes = axes[:len(panels)]
     for ax, (model, seeds, matrix) in zip(axes, panels, strict=True):
         heatmap = ax.imshow(matrix, vmin=0, vmax=1, cmap="Blues")
         ax.grid(False)
